@@ -21,7 +21,7 @@ try {
   );
   await page.click('aside button');
   assert(await page.evaluate(() => !window.snow.playing), 'Pause button changes playback state');
-  await page.evaluate(() => window.captureFrame(4000));
+  await page.evaluate(() => window.captureFrame(290));
   await page.click('aside input[type=checkbox]');
   await page.screenshot({ path: 'docs/images/crystal-lattice.png' });
   await page.click('aside input[type=checkbox]');

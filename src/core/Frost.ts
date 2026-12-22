@@ -108,7 +108,17 @@ export function createFrost(size: number, mode: FrostMode, seed = 19, height = s
         const horizontal = Math.min(column, size - 1 - column) / height;
         const vertical = Math.min(row, height - 1 - row) / height;
         // The warm pane center suppresses growth, while two cold rims meet at each corner.
-        const distance = Math.min(horizontal, vertical);
+        const x = column / height,
+          y = row / height;
+        // Smooth, seeded waves bend the cold band without perturbing the growth equations.
+        const wave = (along: number, edge: number) =>
+          0.065 * Math.sin(along * 8 + sampleNoise(edge, seed) * 6.28) +
+          0.03 * Math.sin(along * 19 + sampleNoise(edge + 4, seed) * 6.28);
+        const horizontalDistance = horizontal - wave(y, column < size / 2 ? 0 : 1);
+        const verticalDistance = vertical - wave(x, row < height / 2 ? 2 : 3);
+        const distance =
+          -0.055 *
+          Math.log(Math.exp(-horizontalDistance / 0.055) + Math.exp(-verticalDistance / 0.055));
         const ramp = Math.max(0, Math.min(1, (distance - 0.16) / 0.22));
         temperature[index] =
           1.15 * ramp * ramp * (3 - 2 * ramp) - 0.025 * Math.exp(-(horizontal + vertical) / 0.1);

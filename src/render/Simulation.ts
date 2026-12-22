@@ -107,7 +107,7 @@ export class Simulation {
         height,
         this.frame / 30,
         this.sprites,
-        this.frost!.render(),
+        this.frost!.render(false, true),
         this.layers,
       );
     }

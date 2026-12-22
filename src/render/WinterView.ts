@@ -58,11 +58,11 @@ export function drawWinter(
       context.fill();
     }
     const moon = context.createRadialGradient(
-      width * 0.73,
-      height * 0.2,
+      width * 0.61,
+      height * 0.32,
       8,
-      width * 0.73,
-      height * 0.2,
+      width * 0.61,
+      height * 0.32,
       height * 0.14,
     );
     moon.addColorStop(0, '#f1f4dc');
@@ -164,7 +164,8 @@ export function drawWinter(
       context.translate(x, y);
       context.rotate(time * (0.025 + depth * 0.08) + index);
       context.globalAlpha = index < 6 ? 0.9 : 0.25 + depth * 0.65;
-      context.filter = index >= 6 && depth < 0.3 ? 'blur(1.1px)' : 'none';
+      // Large sprites retain their outline even when their depth would blur a distant flake.
+      context.filter = size < height * 0.035 && index >= 6 && depth < 0.3 ? 'blur(0.6px)' : 'none';
       context.drawImage(sprites[index % sprites.length], -size / 2, -size / 2, size, size);
       context.restore();
     }

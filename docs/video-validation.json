@@ -17,7 +17,7 @@
     "avg_frame_rate": "30/1",
     "nb_frames": "300",
     "duration": "10.000000",
-    "size": "493734"
+    "size": "493359"
   },
   {
     "screen": "frost-window",
@@ -27,7 +27,7 @@
     "avg_frame_rate": "30/1",
     "nb_frames": "300",
     "duration": "10.000000",
-    "size": "11526080"
+    "size": "11627334"
   },
   {
     "screen": "winter",
@@ -37,6 +37,6 @@
     "avg_frame_rate": "30/1",
     "nb_frames": "300",
     "duration": "10.000000",
-    "size": "6925269"
+    "size": "5616221"
   }
 ]

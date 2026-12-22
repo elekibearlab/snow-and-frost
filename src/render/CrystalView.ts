@@ -14,29 +14,15 @@ export function drawCrystal(
     context.fillRect(0, 0, width, height);
   }
   const center = Math.floor(crystal.size / 2);
-  const zoomRadius = Math.min(24, Math.max(8, Math.round(crystal.radius * 0.25)));
-  const cropColumn = enlarged ? Math.max(0, crystal.radius - zoomRadius) : 0;
+  const zoomRadius = Math.min(24, Math.max(16, crystal.radius + 4));
   const scale = enlarged
     ? Math.min(width, height) / (2 * zoomRadius + 3)
     : Math.min(width, height) / (crystal.size * 0.92);
-  // A continuous inverse lattice sample avoids antialiased hexagon seams in the scalar field.
-  let vaporMinimum = crystal.parameters.rho;
-  for (let index = 0; index < crystal.vapor.length; index++) {
-    if (!crystal.attached[index] && crystal.vapor[index] > 0.001) {
-      vaporMinimum = Math.min(vaporMinimum, crystal.vapor[index]);
-    }
-  }
-  const vaporAmount = (value: number) =>
-    Math.pow(
-      Math.max(
-        0,
-        Math.min(
-          1,
-          (value - vaporMinimum) / Math.max(0.000001, crystal.parameters.rho - vaporMinimum),
-        ),
-      ),
-      0.65,
-    );
+  // Keep depleted pockets distinguishable while reserving half the range for 70–100% vapor.
+  const vaporAmount = (value: number) => {
+    const fraction = Math.max(0, Math.min(1, value / crystal.parameters.rho));
+    return fraction < 0.7 ? 0.5 * Math.sqrt(fraction / 0.7) : 0.5 + (0.5 * (fraction - 0.7)) / 0.3;
+  };
   if (vaporView && !enlarged) {
     const image = context.createImageData(width, height);
     for (let y = 0; y < height; y++) {
@@ -72,7 +58,7 @@ export function drawCrystal(
   const radius = (scale / Math.sqrt(3)) * 1.03;
   for (let row = 0; row < crystal.size; row++) {
     for (let column = 0; column < crystal.size; column++) {
-      const axialColumn = column - center - cropColumn,
+      const axialColumn = column - center,
         axialRow = row - center;
       if (
         Math.max(Math.abs(axialColumn), Math.abs(axialRow), Math.abs(axialColumn + axialRow)) >=

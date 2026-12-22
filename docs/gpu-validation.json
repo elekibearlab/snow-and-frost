@@ -10,15 +10,15 @@
     {
       "mode": "window",
       "steps": 120,
-      "phaseMax": 0.000019371509552001953,
-      "phaseMean": 4.7377357854533463e-7,
-      "temperatureMax": 0.000005066394805908203
+      "phaseMax": 0.00001728534698486328,
+      "phaseMean": 4.7513878426967506e-7,
+      "temperatureMax": 0.000005900859832763672
     }
   ],
   "benchmark": {
     "size": 512,
     "steps": 60,
-    "milliseconds": 22.5
+    "milliseconds": 16.100000023841858
   },
   "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 (0x00002F04) Direct3D11 vs_5_0 ps_5_0, D3D11)"
 }

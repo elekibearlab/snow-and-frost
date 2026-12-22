@@ -4,7 +4,7 @@
     "steps": 6250,
     "radius": 160,
     "cells": 24829,
-    "seconds": 35.8335645,
+    "seconds": 24.552252199999998,
     "parameters": {
       "rho": 0.5,
       "beta": 1.4,
@@ -21,7 +21,7 @@
     "steps": 4130,
     "radius": 160,
     "cells": 31435,
-    "seconds": 24.250847699999998,
+    "seconds": 16.1503119,
     "parameters": {
       "rho": 0.64,
       "beta": 1.6,
@@ -38,7 +38,7 @@
     "steps": 12000,
     "radius": 92,
     "cells": 25183,
-    "seconds": 87.4465237,
+    "seconds": 46.9917867,
     "parameters": {
       "rho": 0.8,
       "beta": 2.9,
@@ -55,7 +55,7 @@
     "steps": 30000,
     "radius": 119,
     "cells": 37339,
-    "seconds": 131.16985889999998,
+    "seconds": 88.6471417,
     "parameters": {
       "rho": 0.4,
       "beta": 1.3,
@@ -72,7 +72,7 @@
     "steps": 8740,
     "radius": 160,
     "cells": 28015,
-    "seconds": 47.076994299999996,
+    "seconds": 34.8225363,
     "parameters": {
       "rho": 0.65,
       "beta": 1.75,

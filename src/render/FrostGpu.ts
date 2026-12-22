@@ -49,12 +49,13 @@ const displaySource = `#version 300 es
 precision highp float;
 uniform sampler2D stateTexture;
 uniform int temperatureView;
+uniform int winterView;
 out vec4 result;
 void main(){
  vec2 uv=gl_FragCoord.xy/vec2(textureSize(stateTexture,0));
  vec4 state=texture(stateTexture,uv);
  if(temperatureView==1){float heat=clamp(state.g/1.25,0.,1.);result=vec4(mix(vec3(.025,.10,.24),vec3(1.,.57,.24),heat),1.);}
- else{float ice=smoothstep(.02,.98,state.r);vec2 gradient=vec2(dFdx(state.r),dFdy(state.r));float rim=clamp(length(gradient)*1.4,0.,.18);result=vec4(vec3(.92,.975,1.)+rim*.2,ice*(.52+.40*state.r)+rim*.22);}
+ else{float ice=smoothstep(.02,.98,state.r);vec2 gradient=vec2(dFdx(state.r),dFdy(state.r));float rim=clamp(length(gradient)*1.4,0.,.18);result=vec4(vec3(.92,.975,1.)+rim*.2,(winterView==1 ? ice*(.16+.42*pow(state.r,12.))+rim*.12 : ice*(.52+.40*state.r)+rim*.22));}
 }`;
 
 export class FrostGpu {
@@ -186,12 +187,16 @@ export class FrostGpu {
       this.steps++;
     }
   }
-  render(temperature = false) {
+  render(temperature = false, winter = false) {
     const context = this.context;
     context.useProgram(this.displayProgram);
     context.uniform1i(
       context.getUniformLocation(this.displayProgram, 'temperatureView'),
       temperature ? 1 : 0,
+    );
+    context.uniform1i(
+      context.getUniformLocation(this.displayProgram, 'winterView'),
+      winter ? 1 : 0,
     );
     this.draw(this.displayProgram, null);
     return this.canvas;
