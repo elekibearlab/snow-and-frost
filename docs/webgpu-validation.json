@@ -1,0 +1,86 @@
+{
+  "adapter": {},
+  "cases": [
+    {
+      "model": "crystal",
+      "preset": "fern",
+      "steps": 120,
+      "attachedMismatch": 0,
+      "massMax": 0.000005168984955172817
+    },
+    {
+      "model": "crystal",
+      "preset": "stellar",
+      "steps": 120,
+      "attachedMismatch": 0,
+      "massMax": 0.000007363209429733786
+    },
+    {
+      "model": "crystal",
+      "preset": "plate",
+      "steps": 120,
+      "attachedMismatch": 0,
+      "massMax": 0.000011809416180952326
+    },
+    {
+      "model": "crystal",
+      "preset": "sectored",
+      "steps": 120,
+      "attachedMismatch": 0,
+      "massMax": 0.000004721580532329739
+    },
+    {
+      "model": "crystal",
+      "preset": "needles",
+      "steps": 120,
+      "attachedMismatch": 0,
+      "massMax": 0.000009222507695305637
+    },
+    {
+      "model": "frost",
+      "mode": "single",
+      "steps": 120,
+      "phaseMax": 6.854534149169922e-7,
+      "temperatureMax": 3.5762786865234375e-7
+    },
+    {
+      "model": "frost",
+      "mode": "window",
+      "steps": 120,
+      "phaseMax": 0.0000010728836059570312,
+      "temperatureMax": 3.5762786865234375e-7
+    }
+  ],
+  "benchmark": [
+    {
+      "backend": "CPU",
+      "model": "crystal",
+      "size": "401x401",
+      "stepsPerSecond": 220.79116835326587
+    },
+    {
+      "backend": "WebGL2",
+      "model": "frost",
+      "size": "512x512",
+      "stepsPerSecond": 1685.393257298233
+    },
+    {
+      "backend": "WebGPU",
+      "model": "crystal",
+      "size": "401x401",
+      "stepsPerSecond": 5714.285714285715
+    },
+    {
+      "backend": "WebGPU",
+      "model": "single",
+      "size": "512x512",
+      "stepsPerSecond": 10714.285668669914
+    },
+    {
+      "backend": "WebGPU",
+      "model": "window",
+      "size": "4320x2430",
+      "stepsPerSecond": 371.28712879503877
+    }
+  ]
+}

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Crystal } from './core/Crystal';
 import { crystalPresets } from './data/Presets';
 import { Simulation, type Screen } from './render/Simulation';
 import { t } from './shared/i18n';
@@ -37,10 +36,7 @@ function Scene({ screen }: { screen: Screen }) {
     const instance = new Simulation(canvas.current!, screen);
     simulation.current = instance;
     const selected = crystalPresets.find((item) => item.id === preset) ?? crystalPresets[0];
-    instance.crystal = new Crystal(401, { ...selected.parameters });
-    if (search.get('mode') === 'window' && screen === 'frost') {
-      instance.setMode('window');
-    }
+
     instance.speed =
       screen === 'crystal' ? 24 : screen === 'winter' || instance.mode === 'window' ? 60 : 20;
     window.snow = instance;
@@ -55,20 +51,24 @@ function Scene({ screen }: { screen: Screen }) {
       instance.draw();
     };
     const observer = new ResizeObserver(resize);
-    observer.observe(canvas.current!);
+
     let lastTime = 0;
-    const animate = (time: number) => {
+    const animate = async (time: number) => {
       if (disposed) {
         return;
       }
-      if (!manual && time - lastTime >= 1000 / 30) {
+      if (!manual && time - lastTime >= 0) {
         if (instance.playing) {
           instance.advance();
         }
         instance.draw();
+        instance.fps = 1000 / Math.max(1, time - lastTime);
         lastTime = time;
+        await instance.device.queue.onSubmittedWorkDone();
       }
-      animation = requestAnimationFrame(animate);
+      if (!disposed) {
+        animation = requestAnimationFrame(animate);
+      }
     };
     instance
       .loadSprites()
@@ -76,10 +76,17 @@ function Scene({ screen }: { screen: Screen }) {
         if (disposed) {
           return;
         }
+        instance.setPreset(selected.id);
+        if (search.get('mode') === 'window' && screen === 'frost') {
+          instance.setMode('window');
+        }
+        observer.observe(canvas.current!);
         resize();
         window.ready = true;
         refresh((value) => value + 1);
-        animation = requestAnimationFrame(animate);
+        if (!disposed) {
+          animation = requestAnimationFrame(animate);
+        }
       })
       .catch((reason) => setError(String(reason)));
     return () => {
@@ -165,9 +172,7 @@ function Scene({ screen }: { screen: Screen }) {
                 onChange={(id) => {
                   setPreset(id);
                   change((value) => {
-                    value.crystal = new Crystal(401, {
-                      ...crystalPresets.find((item) => item.id === id)!.parameters,
-                    });
+                    value.setPreset(id);
                   });
                 }}
               >
