@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "Selecting a preset resets its parameters",
+    "Pause button changes playback state",
+    "Window mode resets its seed and growth speed",
+    "Winter landscape layer toggles independently",
+    "Reset reproduces identical phase values and winter pixels within one 8-bit level",
+    "Language switch preserves selected screen",
+    "Mobile layout has no horizontal overflow"
+  ],
+  "repeatability": {
+    "phaseMax": 0,
+    "pixelMax": 1
+  }
+}

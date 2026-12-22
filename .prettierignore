@@ -1,0 +1,10 @@
+﻿node_modules
+dist
+.browser-cache
+docs/images
+docs/videos
+.cache
+package-lock.json
+public/crystals.json
+docs/*metrics.json
+docs/*validation.json
