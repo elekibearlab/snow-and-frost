@@ -1,5 +1,8 @@
 {
-  "steps": 1400,
-  "cells": 67882,
-  "size": 512
+  "steps": 27000,
+  "cells": 3375053,
+  "width": 4320,
+  "height": 2430,
+  "centerFraction": 0,
+  "cornerFraction": 0.570920972412742
 }

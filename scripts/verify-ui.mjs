@@ -14,25 +14,29 @@ try {
     width: 1440,
     height: 900,
   });
-  await page.select('aside select', 'plate');
+  await page.select('aside select', 'fern');
   assert(
-    await page.evaluate(() => window.snow.crystal.parameters.beta === 2.9),
+    await page.evaluate(() => window.snow.crystal.parameters.beta === 1.4),
     'Selecting a preset resets its parameters',
   );
   await page.click('aside button');
   assert(await page.evaluate(() => !window.snow.playing), 'Pause button changes playback state');
+  await page.evaluate(() => window.captureFrame(4000));
   await page.click('aside input[type=checkbox]');
   await page.screenshot({ path: 'docs/images/crystal-lattice.png' });
   await page.click('aside input[type=checkbox]');
   const selects = await page.$$('aside select');
   await selects[1].select('vapor');
-  await page.evaluate(() => window.captureFrame(1500));
+  await page.evaluate(() => {
+    window.snow.reset();
+    window.captureFrame(4000);
+  });
   await page.screenshot({ path: 'docs/images/crystal-vapor.png' });
   await page.click('nav a[href="#frost"]');
   await page.waitForFunction(() => window.ready && window.snow.screen === 'frost');
   await page.select('aside select', 'window');
   assert(
-    await page.evaluate(() => window.snow.mode === 'window' && window.snow.speed === 4),
+    await page.evaluate(() => window.snow.mode === 'window' && window.snow.speed === 60),
     'Window mode resets its seed and growth speed',
   );
   await page.click('nav a[href="#winter"]');

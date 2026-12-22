@@ -30,8 +30,8 @@ Winter layers can be toggled independently. Start over resets the frost and snow
 npm run typecheck
 npm test
 npm run format:check
-npm run build
 npm run headless
+npm run build
 ```
 
 The Node-only headless command grows all crystal presets, writes PNGs to `docs/images/`, and regenerates `public/crystals.json` for winter's snowflake textures.
@@ -43,7 +43,9 @@ npm run verify:gpu
 npm run shots
 npm run capture -- --screen crystal --seconds 10 --steps 24
 npm run capture -- --screen frost --seconds 10 --steps 20
-npm run capture -- --screen winter --seconds 10 --steps 4
+npm run capture -- --screen frost --mode window --seconds 10 --steps 90
+npm run capture -- --screen winter --seconds 10 --steps 90
+node scripts/review.mjs
 ```
 
 Capture writes 1920×1080, 30fps MP4 files to `docs/videos/`. Each frame advances a fixed number of steps; wall-clock time does not affect the simulation.

@@ -1,5 +1,10 @@
 import { Crystal } from '../core/Crystal';
-import { frostParameters, type FrostMode, type FrostParameters } from '../core/Frost';
+import {
+  frostParameters,
+  windowFrostParameters,
+  type FrostMode,
+  type FrostParameters,
+} from '../core/Frost';
 import { crystalPresets } from '../data/Presets';
 import { FrostGpu } from './FrostGpu';
 import { drawCrystal } from './CrystalView';
@@ -44,21 +49,26 @@ export class Simulation {
   }
   setMode(mode: FrostMode) {
     this.mode = mode;
-    this.speed = mode === 'window' ? 4 : 20;
-    this.parameters = {
-      ...this.parameters,
-      delta: mode === 'window' ? 0.035 : 0.05,
-      noise: mode === 'window' ? 0.08 : 0.01,
-    };
+    this.speed = mode === 'window' ? 60 : 20;
+    this.parameters = { ...(mode === 'window' ? windowFrostParameters : frostParameters) };
     this.frost?.dispose();
-    this.frost = new FrostGpu(512, mode, this.parameters);
+    this.frost = this.createFrostGpu();
     this.frame = 0;
+  }
+  private createFrostGpu() {
+    return new FrostGpu(
+      this.mode === 'window' ? 4320 : 512,
+      this.mode,
+      this.parameters,
+      undefined,
+      this.mode === 'window' ? 2430 : 512,
+    );
   }
   reset() {
     this.crystal = new Crystal(401, { ...this.crystal.parameters });
     if (this.frost) {
       this.frost.dispose();
-      this.frost = new FrostGpu(512, this.mode, this.parameters);
+      this.frost = this.createFrostGpu();
     }
     this.frame = 0;
     this.draw();
@@ -82,8 +92,14 @@ export class Simulation {
       this.context.fillStyle = '#050e20';
       this.context.fillRect(0, 0, width, height);
       const image = this.frost!.render(this.temperatureView);
-      const side = Math.min(width, height) * 0.94;
-      this.context.drawImage(image, (width - side) / 2, (height - side) / 2, side, side);
+      const scale = Math.min(width / image.width, height / image.height);
+      this.context.drawImage(
+        image,
+        (width - image.width * scale) / 2,
+        (height - image.height * scale) / 2,
+        image.width * scale,
+        image.height * scale,
+      );
     } else {
       drawWinter(
         this.context,

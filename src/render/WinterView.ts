@@ -5,19 +5,19 @@ export type WinterLayers = { landscape: boolean; snow: boolean; frost: boolean }
 export function createSprites(data: CrystalSprite[]) {
   return data.map((crystal) => {
     const canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 256;
+    canvas.width = 512;
+    canvas.height = 512;
     const context = canvas.getContext('2d')!;
-    const scale = 110 / crystal.radius;
+    const scale = 220 / crystal.radius;
     for (const [column, row, mass] of crystal.cells) {
-      const brightness = Math.min(1, 0.4 + Math.log1p(mass) * 0.25);
-      context.fillStyle = `rgba(205,235,255,${brightness})`;
+      const brightness = Math.min(1, 0.25 + Math.log1p(mass) * 0.2);
+      context.fillStyle = `rgb(${Math.round(92 + 155 * brightness)} ${Math.round(155 + 98 * brightness)} 255)`;
       context.beginPath();
       for (let corner = 0; corner < 6; corner++) {
         const angle = Math.PI / 6 + (corner * Math.PI) / 3;
-        const x = 128 + (column + row / 2) * scale + (scale / Math.sqrt(3)) * Math.cos(angle);
+        const x = 256 + (column + row / 2) * scale + (scale / Math.sqrt(3)) * Math.cos(angle);
         const y =
-          128 + ((row * Math.sqrt(3)) / 2) * scale + (scale / Math.sqrt(3)) * Math.sin(angle);
+          256 + ((row * Math.sqrt(3)) / 2) * scale + (scale / Math.sqrt(3)) * Math.sin(angle);
         if (corner === 0) {
           context.moveTo(x, y);
         } else {
@@ -106,12 +106,14 @@ export function drawWinter(
           context.lineTo(x + halfWidth, y + treeHeight * 0.36);
           context.closePath();
           context.fill();
-          context.strokeStyle = '#c5dae288';
-          context.lineWidth = 1.2;
+          context.fillStyle = '#c5dae244';
           context.beginPath();
-          context.moveTo(x - halfWidth * 0.7, y + treeHeight * 0.32);
-          context.lineTo(x, y + treeHeight * 0.04);
-          context.stroke();
+          context.moveTo(x, y);
+          context.lineTo(x - halfWidth * 0.16, y + treeHeight * 0.055);
+          context.lineTo(x + halfWidth * 0.12, y + treeHeight * 0.045);
+          context.closePath();
+          context.fill();
+          context.fillStyle = ['#274663', '#17364e', '#102b40'][layer];
         }
       }
     }
@@ -146,7 +148,10 @@ export function drawWinter(
   if (layers.snow && sprites.length) {
     for (let index = 0; index < 130; index++) {
       const depth = sampleNoise(index, 48),
-        size = 5 + depth ** 3 * 70;
+        size =
+          index < 6
+            ? height * (0.11 + 0.045 * sampleNoise(index, 57))
+            : 6 + depth ** 3 * height * 0.075;
       const x =
         ((sampleNoise(index, 42) * width +
           Math.sin(time * 0.12 + index) * 30 +
@@ -157,9 +162,9 @@ export function drawWinter(
         ((sampleNoise(index, 43) * height + time * (10 + depth * 35)) % (height + 130)) - 65;
       context.save();
       context.translate(x, y);
-      context.rotate(time * (0.04 + depth * 0.25) + index);
-      context.globalAlpha = 0.25 + depth * 0.65;
-      context.filter = depth < 0.3 ? 'blur(1.1px)' : depth > 0.94 ? 'blur(.6px)' : 'none';
+      context.rotate(time * (0.025 + depth * 0.08) + index);
+      context.globalAlpha = index < 6 ? 0.9 : 0.25 + depth * 0.65;
+      context.filter = index >= 6 && depth < 0.3 ? 'blur(1.1px)' : 'none';
       context.drawImage(sprites[index % sprites.length], -size / 2, -size / 2, size, size);
       context.restore();
     }
@@ -184,6 +189,13 @@ export function drawWinter(
     context.fillRect(0, height * 0.48, width, height * 0.011);
     context.fillStyle = '#9c845b55';
     context.fillRect(width * 0.496, height * 0.48, width * 0.003, height * 0.52);
+    const warmth = context.createLinearGradient(0, height * 0.88, 0, height);
+    warmth.addColorStop(0, '#edb76a00');
+    warmth.addColorStop(1, '#edb76a28');
+    context.fillStyle = warmth;
+    context.fillRect(0, height * 0.88, width, height * 0.12);
+    context.fillStyle = '#bd895b66';
+    context.fillRect(0, height * 0.984, width, height * 0.006);
     const vignette = context.createRadialGradient(
       width / 2,
       height / 2,

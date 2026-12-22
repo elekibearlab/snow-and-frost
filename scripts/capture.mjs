@@ -13,10 +13,12 @@ const screen = option('--screen', 'winter');
 if (!['crystal', 'frost', 'winter'].includes(screen)) {
   throw new Error('Unknown screen');
 }
+const mode = option('--mode', screen === 'winter' ? 'window' : 'single');
 const seconds = Number(option('--seconds', '10')),
-  steps = Number(option('--steps', screen === 'crystal' ? '24' : screen === 'winter' ? '4' : '20')),
+  steps = Number(option('--steps', screen === 'crystal' ? '24' : mode === 'window' ? '90' : '20')),
   warmup = Number(option('--warmup', '0'));
-const output = option('--out', `docs/videos/${screen}.mp4`);
+const name = screen === 'frost' && mode === 'window' ? 'frost-window' : screen;
+const output = option('--out', `docs/videos/${name}.mp4`);
 if (
   !Number.isFinite(seconds) ||
   seconds <= 0 ||
@@ -33,7 +35,7 @@ const browser = await launchBrowser();
 let encoder;
 try {
   const { page, check } = await openScene(browser, screen, {
-    mode: option('--mode', screen === 'winter' ? 'window' : 'single'),
+    mode,
   });
   for (let done = 0; done < warmup; done += 100) {
     await page.evaluate((count) => window.captureFrame(count), Math.min(100, warmup - done));
@@ -71,10 +73,19 @@ try {
     throw error;
   });
   for (let frame = 0; frame < Math.round(seconds * 30); frame++) {
-    await page.evaluate((count) => window.captureFrame(count), steps);
+    await page.evaluate(
+      ({ frame, steps }) => {
+        if (frame === 0) {
+          window.snow.draw();
+        } else {
+          window.captureFrame(steps);
+        }
+      },
+      { frame, steps },
+    );
     const image = await page.screenshot({ type: 'png' });
     if ([0, Math.round(seconds * 15) - 1, Math.round(seconds * 30) - 1].includes(frame)) {
-      await writeFile(`docs/images/film-${screen}-${String(frame).padStart(3, '0')}.png`, image);
+      await writeFile(`docs/images/film-${name}-${String(frame).padStart(3, '0')}.png`, image);
     }
     if (!encoder.stdin.write(image)) {
       await once(encoder.stdin, 'drain');
@@ -100,7 +111,7 @@ try {
         width: 1920,
         height: 1080,
         fps: 30,
-        mode: option('--mode', screen === 'winter' ? 'window' : 'single'),
+        mode,
       },
       null,
       2,

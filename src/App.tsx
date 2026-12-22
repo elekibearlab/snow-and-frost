@@ -42,7 +42,7 @@ function Scene({ screen }: { screen: Screen }) {
       instance.setMode('window');
     }
     instance.speed =
-      screen === 'crystal' ? 24 : screen === 'winter' || instance.mode === 'window' ? 4 : 20;
+      screen === 'crystal' ? 24 : screen === 'winter' || instance.mode === 'window' ? 60 : 20;
     window.snow = instance;
     window.captureFrame = (steps) => {
       instance.advance(steps);

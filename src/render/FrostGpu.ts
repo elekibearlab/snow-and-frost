@@ -54,7 +54,7 @@ void main(){
  vec2 uv=gl_FragCoord.xy/vec2(textureSize(stateTexture,0));
  vec4 state=texture(stateTexture,uv);
  if(temperatureView==1){float heat=clamp(state.g/1.25,0.,1.);result=vec4(mix(vec3(.025,.10,.24),vec3(1.,.57,.24),heat),1.);}
- else{float ice=smoothstep(.02,.98,state.r);vec2 gradient=vec2(dFdx(state.r),dFdy(state.r));float rim=clamp(length(gradient)*1.4,0.,.18);result=vec4(vec3(.80,.92,1.)+rim*.4,ice*.52+rim*.5);}
+ else{float ice=smoothstep(.02,.98,state.r);vec2 gradient=vec2(dFdx(state.r),dFdy(state.r));float rim=clamp(length(gradient)*1.4,0.,.18);result=vec4(vec3(.92,.975,1.)+rim*.2,ice*(.52+.40*state.r)+rim*.22);}
 }`;
 
 export class FrostGpu {
@@ -72,10 +72,11 @@ export class FrostGpu {
     mode: FrostMode,
     public parameters: FrostParameters,
     initial?: FrostState,
+    readonly height = size,
   ) {
     this.canvas = document.createElement('canvas');
     this.canvas.width = size;
-    this.canvas.height = size;
+    this.canvas.height = height;
     const context = this.canvas.getContext('webgl2', {
       alpha: true,
       premultipliedAlpha: false,
@@ -90,10 +91,10 @@ export class FrostGpu {
     this.fluxProgram = this.program(fluxSource);
     this.stepProgram = this.program(stepSource);
     this.displayProgram = this.program(displaySource);
-    const state = initial ?? createFrost(size, mode);
+    const state = initial ?? createFrost(size, mode, 19, height);
     this.steps = state.steps;
-    const data = new Float32Array(size * size * 4);
-    for (let index = 0; index < size * size; index++) {
+    const data = new Float32Array(size * height * 4);
+    for (let index = 0; index < size * height; index++) {
       data[index * 4] = state.phase[index];
       data[index * 4 + 1] = state.temperature[index];
       data[index * 4 + 2] = state.orientation[index];
@@ -112,7 +113,7 @@ export class FrostGpu {
         0,
         context.RGBA32F,
         size,
-        size,
+        height,
         0,
         context.RGBA,
         context.FLOAT,
@@ -120,7 +121,7 @@ export class FrostGpu {
       );
     }
     context.disable(context.BLEND);
-    context.viewport(0, 0, size, size);
+    context.viewport(0, 0, size, height);
   }
   private program(fragmentSource: string) {
     const context = this.context;
@@ -205,9 +206,9 @@ export class FrostGpu {
       this.textures[this.current],
       0,
     );
-    const data = new Float32Array(this.size * this.size * 4);
-    context.readPixels(0, 0, this.size, this.size, context.RGBA, context.FLOAT, data);
-    const phase = new Float32Array(this.size * this.size),
+    const data = new Float32Array(this.size * this.height * 4);
+    context.readPixels(0, 0, this.size, this.height, context.RGBA, context.FLOAT, data);
+    const phase = new Float32Array(this.size * this.height),
       temperature = phase.slice(),
       orientation = phase.slice();
     for (let index = 0; index < phase.length; index++) {
@@ -215,7 +216,14 @@ export class FrostGpu {
       temperature[index] = data[4 * index + 1];
       orientation[index] = data[4 * index + 2];
     }
-    return { size: this.size, phase, temperature, orientation, steps: this.steps };
+    return {
+      size: this.size,
+      height: this.height,
+      phase,
+      temperature,
+      orientation,
+      steps: this.steps,
+    };
   }
   dispose() {
     const context = this.context;

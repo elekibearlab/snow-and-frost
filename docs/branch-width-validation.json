@@ -1,0 +1,23 @@
+{
+  "baseline": "6ba71b537170092d8839c540b2cdc87cb69a3394",
+  "method": "Twice 8-neighbor chamfer distance at 4-neighbor local ridges; red thresholds approximate half opacity for the two renderers. Finished images have different growth conditions; this compares display thickness, not paired physical branches.",
+  "previous": {
+    "width": 1920,
+    "height": 1080,
+    "redThreshold": 55,
+    "samples": 6044,
+    "lowerQuartile": 16,
+    "median": 22.97056007385254,
+    "upperQuartile": 28
+  },
+  "current": {
+    "width": 1920,
+    "height": 1080,
+    "redThreshold": 110,
+    "samples": 59146,
+    "lowerQuartile": 4.828427314758301,
+    "median": 6.828427314758301,
+    "upperQuartile": 9.656854629516602
+  },
+  "medianRatio": 0.29726864703360545
+}

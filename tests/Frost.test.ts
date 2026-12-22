@@ -36,3 +36,13 @@ it('places window grains on all edges with reproducible orientations and scratch
     expect(Math.max(...state.phase.slice(index * 64, (index + 1) * 64))).toBeGreaterThan(0.5);
   }
 });
+
+it('keeps the rectangular pane center clear and the corners colder than a single edge', () => {
+  const state = createFrost(320, 'window', 19, 180);
+  expect(state.phase.length).toBe(320 * 180);
+  const center = 90 * 320 + 160;
+  expect(state.phase[center]).toBe(0);
+  expect(state.temperature[center]).toBeGreaterThan(1);
+  expect(state.temperature[0]).toBeLessThan(state.temperature[160]);
+  expect(state.temperature[160]).toBeLessThan(state.temperature[center]);
+});

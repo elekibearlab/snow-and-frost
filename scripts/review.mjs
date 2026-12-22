@@ -1,13 +1,14 @@
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { execFileSync } from 'node:child_process';
-import { writeFile } from 'node:fs/promises';
+import { writeFile, readFile, mkdir } from 'node:fs/promises';
 
+await mkdir('.cache', { recursive: true });
 const report = [];
-const sheet = createCanvas(1440, 885),
+const sheet = createCanvas(1440, 1180),
   context = sheet.getContext('2d');
 context.fillStyle = '#050e20';
-context.fillRect(0, 0, 1440, 885);
-for (const [row, screen] of ['crystal', 'frost', 'winter'].entries()) {
+context.fillRect(0, 0, 1440, 1180);
+for (const [row, screen] of ['crystal', 'frost', 'frost-window', 'winter'].entries()) {
   const metadata = JSON.parse(
     execFileSync(
       process.env.FFPROBE_PATH ?? 'ffprobe',
@@ -36,7 +37,29 @@ for (const [row, screen] of ['crystal', 'frost', 'winter'].entries()) {
     throw new Error(`Invalid video: ${screen} ${JSON.stringify(metadata)}`);
   }
   report.push({ screen, ...video, ...metadata.format });
+  // Review the encoded movie so fine frost branches are checked after compression too.
+  execFileSync(process.env.FFMPEG_PATH ?? 'ffmpeg', [
+    '-y',
+    '-loglevel',
+    'error',
+    '-i',
+    `docs/videos/${screen}.mp4`,
+    '-vf',
+    'select=eq(n\\,0)+eq(n\\,149)+eq(n\\,299)',
+    '-fps_mode',
+    'vfr',
+    '-frames:v',
+    '3',
+    '-start_number',
+    '0',
+    `.cache/review-${screen}-%03d.png`,
+  ]);
   for (const [column, frame] of [0, 149, 299].entries()) {
+    const framePath = `docs/images/film-${screen}-${String(frame).padStart(3, '0')}.png`;
+    await writeFile(
+      framePath,
+      await readFile(`.cache/review-${screen}-${String(column).padStart(3, '0')}.png`),
+    );
     const image = await loadImage(
       `docs/images/film-${screen}-${String(frame).padStart(3, '0')}.png`,
     );
@@ -49,3 +72,16 @@ for (const [row, screen] of ['crystal', 'frost', 'winter'].entries()) {
 await writeFile('docs/images/video-contact-sheet.png', sheet.toBuffer('image/png'));
 await writeFile('docs/video-validation.json', JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));
+
+const growth = createCanvas(1440, 295),
+  growthContext = growth.getContext('2d');
+growthContext.fillStyle = '#050e20';
+growthContext.fillRect(0, 0, 1440, 295);
+for (const [column, step] of [6000, 12000, 18000].entries()) {
+  const image = await loadImage(`docs/images/frost-window-${step}.png`);
+  growthContext.drawImage(image, column * 480, 25, 480, 270);
+  growthContext.fillStyle = '#b9d8ec';
+  growthContext.font = '16px sans-serif';
+  growthContext.fillText(`Window frost / ${step} steps`, column * 480 + 12, 19);
+}
+await writeFile('docs/images/frost-window-growth.png', growth.toBuffer('image/png'));

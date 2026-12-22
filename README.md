@@ -30,8 +30,8 @@ npm run dev
 npm run typecheck
 npm test
 npm run format:check
-npm run build
 npm run headless
+npm run build
 ```
 
 `headless` は Node だけで５プリセットを育て、`docs/images/crystal-*.png` と比較画像、冬用の `public/crystals.json` を生成します。PNG のセルは正六角形です。
@@ -43,7 +43,9 @@ npm run verify:gpu
 npm run shots
 npm run capture -- --screen crystal --seconds 10 --steps 24
 npm run capture -- --screen frost --seconds 10 --steps 20
-npm run capture -- --screen winter --seconds 10 --steps 4
+npm run capture -- --screen frost --mode window --seconds 10 --steps 90
+npm run capture -- --screen winter --seconds 10 --steps 90
+node scripts/review.mjs
 ```
 
 撮影は 1920×1080 / 30fps。毎フレーム指定ステップを進め、実時間に依存せず PNG を ffmpeg に渡します。

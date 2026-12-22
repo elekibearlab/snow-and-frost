@@ -3,22 +3,22 @@
     {
       "mode": "single",
       "steps": 120,
-      "phaseMax": 0.00000807642936706543,
-      "phaseMean": 2.549001981230211e-7,
-      "temperatureMax": 0.000003635883331298828
+      "phaseMax": 0.000007987022399902344,
+      "phaseMean": 9.67327693674576e-8,
+      "temperatureMax": 0.0000036954879760742188
     },
     {
       "mode": "window",
       "steps": 120,
-      "phaseMax": 0.0000063478946685791016,
-      "phaseMean": 3.1430156215921695e-7,
-      "temperatureMax": 0.0000021457672119140625
+      "phaseMax": 0.000019371509552001953,
+      "phaseMean": 4.7377357854533463e-7,
+      "temperatureMax": 0.000005066394805908203
     }
   ],
   "benchmark": {
     "size": 512,
     "steps": 60,
-    "milliseconds": 14.300000011920929
+    "milliseconds": 22.5
   },
   "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 (0x00002F04) Direct3D11 vs_5_0 ps_5_0, D3D11)"
 }

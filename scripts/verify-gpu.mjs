@@ -4,18 +4,18 @@ const browser = await launchBrowser();
 try {
   const { page, check } = await openScene(browser, 'frost');
   const report = await page.evaluate(async () => {
-    const { createFrost, stepFrost, frostParameters } = await import('/src/core/Frost.ts');
+    const { createFrost, stepFrost, frostParameters, windowFrostParameters } =
+      await import('/src/core/Frost.ts');
     const { FrostGpu } = await import('/src/render/FrostGpu.ts');
     const cases = [];
     for (const mode of ['single', 'window']) {
       const parameters = {
-        ...frostParameters,
+        ...(mode === 'single' ? frostParameters : windowFrostParameters),
         noise: 0.08,
-        delta: mode === 'single' ? 0.05 : 0.035,
       };
-      const initial = createFrost(48, mode);
+      const initial = createFrost(96, mode, 19, 64);
       let cpu = initial;
-      const gpu = new FrostGpu(48, mode, parameters, initial);
+      const gpu = new FrostGpu(96, mode, parameters, initial, 64);
       for (let step = 0; step < 120; step++) {
         cpu = stepFrost(cpu, parameters);
       }
