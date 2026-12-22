@@ -23,8 +23,8 @@ try {
         window.snow.draw();
       });
       await page.screenshot({ path: `docs/images/${name}-temperature.png` });
-      const metrics = await page.evaluate(() => {
-        const state = window.snow.frost.read();
+      const metrics = await page.evaluate(async () => {
+        const state = await window.snow.frost.readState();
         let cells = 0;
         for (const value of state.phase) {
           if (value > 0.5) {

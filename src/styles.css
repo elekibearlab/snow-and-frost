@@ -1,195 +1,60 @@
+/*
+ * Tokens and reset for the whole screen. The only global CSS.
+ * CSS Modules use them with var(). Colors and spacing are set only here.
+ */
+
 :root {
-  color-scheme: dark;
-  font-family: Inter, 'Segoe UI', 'Yu Gothic UI', sans-serif;
-  color: #dbeaf5;
-  background: #050e20;
-  font-synthesis: none;
+  /* Same as the canvas background. The Three.js background uses this value too */
+  --color-bg: #05070f;
+  --color-panel: rgb(14 18 34 / 72%);
+  --color-line: rgb(255 255 255 / 10%);
+  --color-ink: #e8ecf8;
+  --color-ink-sub: #8b93ad;
+  --color-accent: #3ef2ff;
+  --color-accent-soft: rgb(62 242 255 / 16%);
+
+  --radius: 8px;
+  --radius-lg: 14px;
+
+  --font-ui: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-body: 13px;
+  --font-label: 11px;
+  --font-title: 18px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+
+  --panel-width: 300px;
 }
-* {
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
-body {
+
+html,
+body,
+#root {
+  height: 100%;
   margin: 0;
 }
-header {
-  height: 76px;
-  display: flex;
-  align-items: center;
-  padding: 0 30px;
-  gap: 44px;
-  border-bottom: 1px solid #a1cfff20;
-  background: #0b1729;
-}
-.brand {
-  text-decoration: none;
-  color: #eefaff;
-  font-size: 16px;
-  font-weight: 650;
-  letter-spacing: 2px;
-  white-space: nowrap;
-}
-.brand span {
-  font-size: 30px;
-  color: #a6d8ed;
-  margin-right: 12px;
-}
-.brand i {
-  font-weight: 300;
-  color: #86a9bb;
-}
-nav {
-  display: flex;
-  gap: 8px;
-  flex: 1;
-}
-nav a {
-  text-decoration: none;
-  color: #90a7be;
-  padding: 12px 20px;
-  font-size: 14px;
-  border-radius: 6px;
-}
-nav a:hover,
-nav a.selected {
-  background: #17304b;
-  color: #e3f6ff;
-}
-.workspace {
-  display: flex;
-  height: calc(100dvh - 76px);
-}
-.stage {
-  position: relative;
-  flex: 1;
-  min-width: 0;
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  font-size: var(--font-body);
   overflow: hidden;
 }
-.stage canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-aside {
-  width: 314px;
-  padding: 26px 24px;
-  background: #0b1729;
-  border-left: 1px solid #a1cfff20;
-  overflow: auto;
-}
-aside h2 {
-  font-size: 21px;
-  margin: 0 0 22px;
-  font-weight: 500;
-}
-.buttons {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 22px;
-}
-.hint {
-  font-size: 12px;
-  line-height: 1.8;
-  color: #718ca5;
-  margin-top: 25px;
-}
-.caption {
-  position: absolute;
-  left: 28px;
-  bottom: 24px;
-  pointer-events: none;
-  display: grid;
-  gap: 6px;
-}
-.caption span {
-  font-size: 11px;
-  letter-spacing: 2px;
-  color: #99bed4;
-}
-.caption small {
-  font-size: 12px;
-  color: #6d8ca8;
-}
-.capture {
-  height: 100dvh;
-}
-.capture .stage {
-  width: 100vw;
-  height: 100dvh;
-}
-.stage [role='alert'] {
-  position: absolute;
-  inset: 20px;
-  color: #ffd5bc;
-}
+
 button,
 input,
 select {
   font: inherit;
-}
-@media (max-width: 750px) {
-  header {
-    height: auto;
-    min-height: 70px;
-    flex-wrap: wrap;
-    padding: 12px 16px;
-    gap: 12px;
-  }
-  nav {
-    order: 3;
-    flex-basis: 100%;
-  }
-  nav a {
-    padding: 8px 12px;
-  }
-  .workspace:not(.capture) {
-    height: auto;
-    flex-direction: column;
-  }
-  .workspace:not(.capture) .stage {
-    height: 65dvh;
-    flex: none;
-  }
-  aside {
-    width: 100%;
-    border-left: 0;
-  }
-  .brand {
-    flex: 1;
-  }
-}
-:root {
-  --color-bg: #050e20;
-  --color-panel: #0b1729;
-  --color-line: #a1cfff28;
-  --color-ink: #dbeaf5;
-  --color-ink-sub: #93aac1;
-  --color-accent: #a8dff6;
-  --color-accent-soft: #254c6855;
-  --radius: 6px;
-  --font-mono: ui-monospace, monospace;
-  --font-label: 12px;
-  --space-1: 5px;
-  --space-2: 9px;
-  --space-3: 13px;
-  --space-4: 18px;
-  --space-5: 25px;
-}
-aside > label {
-  margin: 16px 0;
-}
-aside > label:first-of-type {
-  display: flex;
-  flex-wrap: wrap;
-}
-aside > label:first-of-type > span:first-child {
-  flex: 1 1 100%;
-}
-aside > label:first-of-type > input {
-  flex: 1;
-  width: 70%;
-}
-button,
-select,
-input {
   color: inherit;
 }

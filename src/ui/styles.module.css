@@ -211,3 +211,14 @@
   color: var(--color-accent);
   font-weight: 600;
 }
+/* Long scientific parameter names need a full row in both languages. */
+.field {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.field > .label {
+  grid-column: 1 / -1;
+}
+.label small {
+  margin-left: 6px;
+  font-family: var(--font-mono);
+}

@@ -1,10 +1,14 @@
 import source from './Display.wgsl?raw';
+import postSource from './Post.wgsl?raw';
 import { storageBuffer } from './Device';
 import type { Simulation } from './Simulation';
 export class Renderer {
   private readonly context: GPUCanvasContext;
   private readonly uniform: GPUBuffer;
   readonly sprites: GPUBuffer;
+  private target: GPUTexture | null = null;
+  private post: GPURenderPipeline;
+  private sampler: GPUSampler;
   private readonly layout: GPUBindGroupLayout;
   private readonly pipelines: Record<string, GPURenderPipeline> = {};
   constructor(
@@ -30,6 +34,13 @@ export class Renderer {
         { binding: 2, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'read-only-storage' } },
       ],
     });
+    const postModule = device.createShaderModule({ code: postSource });
+    this.post = device.createRenderPipeline({
+      layout: 'auto',
+      vertex: { module: postModule, entryPoint: 'vertex' },
+      fragment: { module: postModule, entryPoint: 'fragment', targets: [{ format }] },
+    });
+    this.sampler = device.createSampler({ minFilter: 'linear', magFilter: 'linear' });
     const module = device.createShaderModule({ code: source });
     for (const name of ['crystal', 'frost', 'landscape', 'snow', 'frame']) {
       this.pipelines[name] = device.createRenderPipeline({
@@ -70,7 +81,7 @@ export class Renderer {
         Number(simulation.layers.landscape),
         Number(simulation.layers.snow),
         Number(simulation.layers.frost),
-        0,
+        simulation.framingRadius,
         0,
         0,
         0,
@@ -85,10 +96,22 @@ export class Renderer {
       ],
     });
     const encoder = this.device.createCommandEncoder();
+    if (
+      !this.target ||
+      this.target.width !== this.canvas.width ||
+      this.target.height !== this.canvas.height
+    ) {
+      this.target?.destroy();
+      this.target = this.device.createTexture({
+        size: [this.canvas.width, this.canvas.height],
+        format: navigator.gpu.getPreferredCanvasFormat(),
+        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
+      });
+    }
     const pass = encoder.beginRenderPass({
       colorAttachments: [
         {
-          view: this.context.getCurrentTexture().createView(),
+          view: this.target.createView(),
           clearValue: { r: 0, g: 0, b: 0, a: 1 },
           loadOp: 'clear',
           storeOp: 'store',
@@ -103,9 +126,28 @@ export class Renderer {
       pass.draw(name === 'snow' ? 6 : 3, name === 'snow' ? 130 : 1);
     }
     pass.end();
+    const finish = encoder.beginRenderPass({
+      colorAttachments: [
+        { view: this.context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' },
+      ],
+    });
+    finish.setPipeline(this.post);
+    finish.setBindGroup(
+      0,
+      this.device.createBindGroup({
+        layout: this.post.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: this.target.createView() },
+          { binding: 1, resource: this.sampler },
+        ],
+      }),
+    );
+    finish.draw(3);
+    finish.end();
     this.device.queue.submit([encoder.finish()]);
   }
   dispose() {
+    this.target?.destroy();
     this.uniform.destroy();
     this.sprites.destroy();
     this.context.unconfigure();

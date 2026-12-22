@@ -1,4 +1,4 @@
-struct Display { resolution: vec2f, grid: vec2f, time: f32, rho: f32, vapor: f32, enlarged: f32, screen: f32, landscape: f32, snow: f32, frost: f32 }
+struct Display { resolution: vec2f, grid: vec2f, time: f32, rho: f32, vapor: f32, enlarged: f32, screen: f32, landscape: f32, snow: f32, frost: f32, framing: f32 }
 @group(0) @binding(0) var<uniform> display: Display;
 @group(0) @binding(1) var<storage,read> state: array<vec4f>;
 @group(0) @binding(2) var<storage,read> sprites: array<vec4f>;
@@ -11,11 +11,11 @@ fn background(uv:vec2f)->vec3f{return mix(vec3f(.009,.022,.055),vec3f(.035,.095,
 fn crystalColor(point:vec2f)->vec4f {
  let cell=field(point);let gradient=vec2f(field(point+vec2f(1,0)).z-field(point-vec2f(1,0)).z,field(point+vec2f(0,1)).z-field(point-vec2f(0,1)).z);
  let normal=normalize(vec3f(-gradient*.8,1.));let light=max(0.,dot(normal,normalize(vec3f(-.45,-.65,1.))));
- let mass=clamp(.36+.30*log(1.+cell.z)+.12*cell.y,0.,.96);let rim=clamp(length(gradient)*.18,0.,.25);
- let alpha=smoothstep(.12,.85,cell.x);return vec4f(palette(mass)*(.5+.65*light)+vec3f(.2,.45,.65)*rim,alpha);
+ let mass=clamp(.48+.30*log(1.+cell.z)+.12*cell.y,0.,.98);let rim=clamp(length(gradient)*.18,0.,.25);
+ var coverage=cell.x*2.;for(var direction=0u;direction<6u;direction++){let angle=f32(direction)*1.04719755;coverage+=field(point+vec2f(cos(angle),sin(angle))*.55).x;}let alpha=smoothstep(.15,.85,coverage/8.);return vec4f(palette(mass)*(.5+.65*light)+vec3f(.2,.45,.65)*rim,alpha);
 }
 @fragment fn crystalFragment(vertex:Vertex)->@location(0) vec4f {
- let short=min(display.resolution.x,display.resolution.y);let scale=short*.85/320.;var pixel=(vertex.uv-.5)*display.resolution/scale;
+ let short=min(display.resolution.x,display.resolution.y);let scale=short*.85/(2.*display.framing);var pixel=(vertex.uv-.5)*display.resolution/scale;
  if(display.enlarged>0.){pixel=(vertex.uv-.5)*display.resolution/(short/40.);}
  let point=vec2f(pixel.x-pixel.y/1.7320508,pixel.y/.8660254)+floor(display.grid*.5);
  let crystal=crystalColor(point);var color=background(vertex.uv);let cell=field(point);

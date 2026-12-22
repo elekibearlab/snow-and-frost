@@ -28,6 +28,7 @@ export class Simulation {
   playing = true;
   frame = 0;
   fps = 0;
+  framingRadius = 160;
   constructor(
     readonly canvas: HTMLCanvasElement,
     readonly screen: Screen,
@@ -96,6 +97,9 @@ export class Simulation {
     const preset = crystalPresets.find((item) => item.id === id)!;
     this.crystal.dispose();
     this.crystal = new CrystalGpu(this.device, 401, { ...preset.parameters });
+    this.framingRadius = (
+      { fern: 160, stellar: 160, plate: 92, sectored: 120, needles: 160 } as Record<string, number>
+    )[id];
     this.frame = 0;
   }
   reset() {

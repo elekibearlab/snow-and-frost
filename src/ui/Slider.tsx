@@ -25,7 +25,16 @@ type Props = {
 export function Slider({ label, value, min, max, step = 1, format = String, onChange }: Props) {
   return (
     <label className={styles.field}>
-      <span className={styles.label}>{label}</span>
+      <span className={styles.label}>
+        {/[?-?]$/.test(label) ? (
+          <>
+            {label.slice(0, -1)}
+            <small>{label.slice(-1)}</small>
+          </>
+        ) : (
+          label
+        )}
+      </span>
       <input
         className={styles.range}
         type="range"
