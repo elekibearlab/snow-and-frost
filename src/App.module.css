@@ -105,3 +105,16 @@
     display: none;
   }
 }
+@media (max-width: 720px) {
+  .header {
+    flex-wrap: wrap;
+  }
+  .menu {
+    order: 3;
+    flex-basis: 100%;
+    overflow-x: auto;
+  }
+  .tabName {
+    white-space: nowrap;
+  }
+}

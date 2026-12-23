@@ -1,0 +1,47 @@
+{
+  "presets": [
+    {
+      "id": "plate",
+      "steps": 20000,
+      "cells": 84267,
+      "minimum": [39, 39, 42],
+      "maximum": [161, 161, 58],
+      "sixfoldDifferences": 0,
+      "sixfoldDifferenceFraction": 0
+    },
+    {
+      "id": "dendrite",
+      "steps": 8800,
+      "cells": 108083,
+      "minimum": [15, 15, 42],
+      "maximum": [185, 185, 58],
+      "sixfoldDifferences": 0,
+      "sixfoldDifferenceFraction": 0
+    },
+    {
+      "id": "column",
+      "steps": 4200,
+      "cells": 21951,
+      "minimum": [90, 90, 10],
+      "maximum": [110, 110, 90],
+      "sixfoldDifferences": 0,
+      "sixfoldDifferenceFraction": 0
+    },
+    {
+      "id": "prism",
+      "steps": 20000,
+      "cells": 230881,
+      "minimum": [58, 58, 12],
+      "maximum": [142, 142, 88],
+      "sixfoldDifferences": 0,
+      "sixfoldDifferenceFraction": 0
+    }
+  ],
+  "renderBenchmark": {
+    "width": 1920,
+    "height": 1080,
+    "stepsPerFrame": 2,
+    "fps": 55.75949073091125,
+    "includesSurfaceWorker": true
+  }
+}

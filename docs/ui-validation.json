@@ -1,15 +1,43 @@
 {
-  "checks": [
-    "Selecting a preset resets its parameters",
-    "Pause button changes playback state",
-    "Window mode resets its seed and growth speed",
-    "Winter landscape layer toggles independently",
-    "Reset reproduces identical phase values and winter pixels within one 8-bit level",
-    "Language switch preserves selected screen",
-    "Mobile layout has no horizontal overflow"
-  ],
-  "repeatability": {
-    "phaseMax": 0,
-    "pixelMax": 1
-  }
+  "keyboard": true,
+  "unsupportedWebGPU": true,
+  "mobile": true,
+  "benchmark": [
+    {
+      "screen": "crystal",
+      "mode": "single",
+      "fps": 59.78179644262808,
+      "speed": 24,
+      "steps": 2880,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "screen": "frost",
+      "mode": "single",
+      "fps": 59.591796194645895,
+      "speed": 20,
+      "steps": 2400,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "screen": "frost",
+      "mode": "window",
+      "fps": 58.45389449139931,
+      "speed": 2,
+      "steps": 240,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "screen": "winter",
+      "mode": "window",
+      "fps": 59.695552681679246,
+      "speed": 2,
+      "steps": 240,
+      "width": 1920,
+      "height": 1080
+    }
+  ]
 }

@@ -2,6 +2,7 @@ import source from './Display.wgsl?raw';
 import postSource from './Post.wgsl?raw';
 import { storageBuffer } from './Device';
 import type { Simulation } from './Simulation';
+import { drawLandscape } from './WinterView';
 export class Renderer {
   private readonly context: GPUCanvasContext;
   private readonly uniform: GPUBuffer;
@@ -9,6 +10,8 @@ export class Renderer {
   private target: GPUTexture | null = null;
   private post: GPURenderPipeline;
   private sampler: GPUSampler;
+  /** The night view, drawn once per canvas size (see drawLandscape) */
+  private landscape: GPUTexture | null = null;
   private readonly layout: GPUBindGroupLayout;
   private readonly pipelines: Record<string, GPURenderPipeline> = {};
   constructor(
@@ -32,6 +35,8 @@ export class Renderer {
         },
         { binding: 1, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'read-only-storage' } },
         { binding: 2, visibility: GPUShaderStage.FRAGMENT, buffer: { type: 'read-only-storage' } },
+        { binding: 3, visibility: GPUShaderStage.FRAGMENT, texture: {} },
+        { binding: 4, visibility: GPUShaderStage.FRAGMENT, sampler: {} },
       ],
     });
     const postModule = device.createShaderModule({ code: postSource });
@@ -93,6 +98,11 @@ export class Renderer {
         { binding: 0, resource: { buffer: this.uniform } },
         { binding: 1, resource: { buffer: field.buffer } },
         { binding: 2, resource: { buffer: this.sprites } },
+        {
+          binding: 3,
+          resource: this.landscapeTexture(simulation.screen === 'winter').createView(),
+        },
+        { binding: 4, resource: this.sampler },
       ],
     });
     const encoder = this.device.createCommandEncoder();
@@ -146,7 +156,39 @@ export class Renderer {
     finish.end();
     this.device.queue.submit([encoder.finish()]);
   }
+  /**
+   * Returns the night view as a texture. Other screens get a 1×1 texture, since the bind group needs one
+   *
+   * @param winter Whether the winter screen is shown
+   */
+  private landscapeTexture(winter: boolean) {
+    const width = winter ? this.canvas.width : 1;
+    const height = winter ? this.canvas.height : 1;
+    if (this.landscape && this.landscape.width === width && this.landscape.height === height) {
+      return this.landscape;
+    }
+    this.landscape?.destroy();
+    this.landscape = this.device.createTexture({
+      size: [width, height],
+      format: 'rgba8unorm',
+      usage:
+        GPUTextureUsage.TEXTURE_BINDING |
+        GPUTextureUsage.COPY_DST |
+        GPUTextureUsage.RENDER_ATTACHMENT,
+    });
+    if (winter) {
+      const canvas = new OffscreenCanvas(width, height);
+      drawLandscape(canvas.getContext('2d') as unknown as CanvasRenderingContext2D, width, height);
+      this.device.queue.copyExternalImageToTexture(
+        { source: canvas },
+        { texture: this.landscape },
+        [width, height],
+      );
+    }
+    return this.landscape;
+  }
   dispose() {
+    this.landscape?.destroy();
     this.target?.destroy();
     this.uniform.destroy();
     this.sprites.destroy();

@@ -26,7 +26,7 @@ export function Slider({ label, value, min, max, step = 1, format = String, onCh
   return (
     <label className={styles.field}>
       <span className={styles.label}>
-        {/[?-?]$/.test(label) ? (
+        {/[α-ω]$/.test(label) ? (
           <>
             {label.slice(0, -1)}
             <small>{label.slice(-1)}</small>

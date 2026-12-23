@@ -1,7 +1,7 @@
-﻿# Snow & Frost
+# Snow & Frost
 
 Grow snow crystals and window frost from two local simulation models.
-Built with Vite, React and TypeScript. Frost requires WebGL2 and floating-point render targets.
+Built with Vite, React and TypeScript. Frost requires WebGPU and compute shaders.
 
 [日本語](README.md)
 
@@ -54,3 +54,7 @@ Set `CHROME_PATH` if Chrome/Edge/Chromium is not detected, `FFMPEG_PATH` if ffmp
 `?manual=1` disables automatic animation for scripted checks.
 
 See [numerical specification](docs/spec.md), [validation and artifacts](docs/validation.md), and [code guide](docs/code_guide.md).
+
+The 3D screen is `#crystal3`: a 201?201?101 stacked hexagonal lattice with four paper-derived presets. Drag to orbit, scroll to zoom. Space toggles playback, Right Arrow steps once, R resets and M changes screens. Unsupported WebGPU environments show an explicit message. Window and winter default to two steps per frame to retain fine branches at 4320?2430.
+
+Run `npm run verify:gpu3` for the 3D CPU/GPU comparison and `npm run shots:3d` for the three viewpoints. Capture a grown rotating dendrite with `npm run capture -- --screen crystal3 --preset dendrite --steps 0 --warmup 15000`. Run `npm run shots:crystal` after CPU headless generation to refresh screenshots using the app renderer.

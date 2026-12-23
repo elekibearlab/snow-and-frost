@@ -1,5 +1,7 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { crystalPresets } from './data/Presets';
+import { crystal3Presets } from './data/Presets3';
+import { Crystal3View } from './render/Crystal3View';
 import { Simulation, type Screen } from './render/Simulation';
 import { t } from './shared/i18n';
 import {
@@ -30,6 +32,11 @@ const screens = [
     id: 'crystal',
     name: { ja: '雪の結晶 2D', en: 'Snow crystal 2D' },
     description: { ja: '水蒸気から育つ六角形', en: 'Hexagonal lattice growth' },
+  },
+  {
+    id: 'crystal3',
+    name: { ja: '雪の結晶 3D', en: 'Snow crystal 3D' },
+    description: { ja: '板と柱の厚み', en: 'Plates and columns' },
   },
   {
     id: 'frost',
@@ -70,7 +77,9 @@ function Scene({ screen }: { screen: Screen }) {
     simulation = useRef<Simulation | null>(null);
   const [, refresh] = useState(0),
     [error, setError] = useState(''),
-    [preset, setPreset] = useState(search.get('preset') ?? 'fern');
+    [preset, setPreset] = useState(
+      search.get('preset') ?? (screen === 'crystal3' ? 'plate' : 'fern'),
+    );
   useEffect(() => {
     let disposed = false,
       animation = 0,
@@ -124,6 +133,9 @@ function Scene({ screen }: { screen: Screen }) {
         window.snow = instance;
         window.captureFrame = async (steps) => {
           instance.advance(steps);
+          if (screen === 'crystal3') {
+            await (instance.renderer as Crystal3View).update(instance.crystal3!, true);
+          }
           instance.draw();
           await instance.device.queue.onSubmittedWorkDone();
         };
@@ -133,6 +145,11 @@ function Scene({ screen }: { screen: Screen }) {
         refresh((value) => value + 1);
         timer = window.setInterval(async () => {
           if (disposed) {
+            return;
+          }
+          if (screen === 'crystal3') {
+            instance.metrics.count = (instance.renderer as Crystal3View).count;
+            refresh((value) => value + 1);
             return;
           }
           const field = screen === 'crystal' ? instance.crystal : instance.frost!;
@@ -198,7 +215,18 @@ function Scene({ screen }: { screen: Screen }) {
     crystalPresets.findIndex((item) => item.id === preset),
   );
   const caption =
-    screen === 'crystal' ? (
+    screen === 'crystal3' ? (
+      <>
+        <h2>
+          {t((crystal3Presets.find((item) => item.id === preset) ?? crystal3Presets[0]).name)}
+        </h2>
+        <p>
+          {t(
+            (crystal3Presets.find((item) => item.id === preset) ?? crystal3Presets[0]).description,
+          )}
+        </p>
+      </>
+    ) : screen === 'crystal' ? (
       <>
         <h2>{t(crystalPresets[presetIndex].name)}</h2>
         <p>{t(descriptions[presetIndex])}</p>
@@ -279,7 +307,13 @@ function Scene({ screen }: { screen: Screen }) {
           }
         />
         <Stats
-          steps={screen === 'crystal' ? instance.crystal.steps : instance.frost!.steps}
+          steps={
+            screen === 'crystal3'
+              ? instance.crystal3!.steps
+              : screen === 'crystal'
+                ? instance.crystal.steps
+                : instance.frost!.steps
+          }
           countLabel={{ ja: '氷のマス数', en: 'Ice cells' }}
           count={instance.metrics.count}
           fps={instance.fps}
@@ -287,8 +321,8 @@ function Scene({ screen }: { screen: Screen }) {
       </Section>
       <Section title={t({ ja: '形', en: 'Shape' })}>
         <ButtonGrid>
-          {screen === 'crystal'
-            ? crystalPresets.map((item) => (
+          {screen === 'crystal' || screen === 'crystal3'
+            ? (screen === 'crystal3' ? crystal3Presets : crystalPresets).map((item) => (
                 <Button
                   key={item.id}
                   active={preset === item.id}
@@ -318,53 +352,98 @@ function Scene({ screen }: { screen: Screen }) {
         </ButtonGrid>
       </Section>
       <Section title={t({ ja: '数値', en: 'Parameters' })}>
-        {screen === 'crystal'
-          ? (['rho', 'beta', 'alpha', 'theta', 'kappa', 'mu', 'gamma', 'sigma'] as const).map(
-              (key, index) => (
-                <Slider
-                  key={key}
-                  label={t(crystalLabels[index])}
-                  value={instance.crystal.parameters[key]}
-                  min={0}
-                  max={key === 'beta' ? 4 : key === 'gamma' ? 0.003 : key === 'sigma' ? 0.01 : 1}
-                  step={key === 'gamma' || key === 'sigma' ? 0.00001 : 0.001}
-                  format={(value) => String(Number(value.toFixed(5)))}
-                  onChange={(number) =>
-                    change((value) => {
-                      value.crystal.parameters[key] = number;
-                    })
-                  }
-                />
-              ),
-            )
-          : (['delta', 'symmetry', 'latentHeat', 'noise'] as const).map((key, index) => (
+        {screen === 'crystal3' ? (
+          <>
+            <Slider
+              label={t({ ja: '水蒸気の濃さ ρ', en: 'Vapor density ρ' })}
+              value={instance.crystal3!.parameters.rho}
+              min={0.01}
+              max={0.2}
+              step={0.005}
+              onChange={(number) =>
+                change((value) => {
+                  value.crystal3!.parameters.rho = number;
+                })
+              }
+            />
+            {['01', '10', '11', '20', '21', '30', '31'].map((configuration, index) => (
               <Slider
-                key={key}
-                label={t(
-                  [
-                    { ja: '向きの伸びやすさ δ', en: 'Growth anisotropy δ' },
-                    { ja: '対称の数 j', en: 'Symmetry j' },
-                    { ja: '凍るときに出る熱 K', en: 'Latent heat K' },
-                    { ja: '揺らぎ', en: 'Noise' },
-                  ][index],
-                )}
-                value={instance.parameters[key]}
-                min={key === 'symmetry' ? 4 : key === 'latentHeat' ? 1 : 0}
-                max={
-                  key === 'symmetry' ? 6 : key === 'latentHeat' ? 2.3 : key === 'delta' ? 0.08 : 0.3
-                }
-                step={key === 'symmetry' ? 2 : 0.005}
-                format={(value) => String(Number(value.toFixed(3)))}
+                key={configuration}
+                label={t({
+                  ja: `付着に必要な量 β${configuration}`,
+                  en: `Attachment threshold β${configuration}`,
+                })}
+                value={instance.crystal3!.parameters.beta[index]}
+                min={0.1}
+                max={6}
+                step={0.01}
                 onChange={(number) =>
                   change((value) => {
-                    value.parameters[key] = number;
+                    value.crystal3!.parameters.beta[index] = number;
                   })
                 }
               />
             ))}
+          </>
+        ) : screen === 'crystal' ? (
+          (['rho', 'beta', 'alpha', 'theta', 'kappa', 'mu', 'gamma', 'sigma'] as const).map(
+            (key, index) => (
+              <Slider
+                key={key}
+                label={t(crystalLabels[index])}
+                value={instance.crystal.parameters[key]}
+                min={0}
+                max={key === 'beta' ? 4 : key === 'gamma' ? 0.003 : key === 'sigma' ? 0.01 : 1}
+                step={key === 'gamma' || key === 'sigma' ? 0.00001 : 0.001}
+                format={(value) => String(Number(value.toFixed(5)))}
+                onChange={(number) =>
+                  change((value) => {
+                    value.crystal.parameters[key] = number;
+                  })
+                }
+              />
+            ),
+          )
+        ) : (
+          (['delta', 'symmetry', 'latentHeat', 'noise'] as const).map((key, index) => (
+            <Slider
+              key={key}
+              label={t(
+                [
+                  { ja: '向きの伸びやすさ δ', en: 'Growth anisotropy δ' },
+                  { ja: '対称の数 j', en: 'Symmetry j' },
+                  { ja: '凍るときに出る熱 K', en: 'Latent heat K' },
+                  { ja: '揺らぎ', en: 'Noise' },
+                ][index],
+              )}
+              value={instance.parameters[key]}
+              min={key === 'symmetry' ? 4 : key === 'latentHeat' ? 1 : 0}
+              max={
+                key === 'symmetry' ? 6 : key === 'latentHeat' ? 2.3 : key === 'delta' ? 0.08 : 0.3
+              }
+              step={key === 'symmetry' ? 2 : 0.005}
+              format={(value) => String(Number(value.toFixed(3)))}
+              onChange={(number) =>
+                change((value) => {
+                  value.parameters[key] = number;
+                })
+              }
+            />
+          ))
+        )}
       </Section>
       <Section title={t({ ja: '表示', en: 'Display' })}>
-        {screen === 'crystal' ? (
+        {screen === 'crystal3' ? (
+          <Toggle
+            label={t({ ja: '自動で回す', en: 'Auto rotate' })}
+            checked={(instance.renderer as Crystal3View).controls.autoRotate}
+            onChange={(enabled) =>
+              change((value) => {
+                (value.renderer as Crystal3View).controls.autoRotate = enabled;
+              })
+            }
+          />
+        ) : screen === 'crystal' ? (
           <>
             <Toggle
               label={t({ ja: '水蒸気 d', en: 'Water vapor d' })}

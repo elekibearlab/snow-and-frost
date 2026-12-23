@@ -4,11 +4,11 @@ import { writeFile, readFile, mkdir } from 'node:fs/promises';
 
 await mkdir('.cache', { recursive: true });
 const report = [];
-const sheet = createCanvas(1440, 1180),
+const sheet = createCanvas(1440, 1475),
   context = sheet.getContext('2d');
 context.fillStyle = '#050e20';
-context.fillRect(0, 0, 1440, 1180);
-for (const [row, screen] of ['crystal', 'frost', 'frost-window', 'winter'].entries()) {
+context.fillRect(0, 0, 1440, 1475);
+for (const [row, screen] of ['crystal', 'frost', 'frost-window', 'winter', 'crystal3d'].entries()) {
   const metadata = JSON.parse(
     execFileSync(
       process.env.FFPROBE_PATH ?? 'ffprobe',

@@ -10,20 +10,26 @@ const option = (name, fallback) => {
   return index >= 0 ? argumentsList[index + 1] : fallback;
 };
 const screen = option('--screen', 'winter');
-if (!['crystal', 'frost', 'winter'].includes(screen)) {
+if (!['crystal', 'crystal3', 'frost', 'winter'].includes(screen)) {
   throw new Error('Unknown screen');
 }
+const preset = option('--preset', screen === 'crystal3' ? 'dendrite' : 'fern');
 const mode = option('--mode', screen === 'winter' ? 'window' : 'single');
 const seconds = Number(option('--seconds', '10')),
   steps = Number(option('--steps', screen === 'crystal' ? '24' : mode === 'window' ? '90' : '20')),
   warmup = Number(option('--warmup', '0'));
-const name = screen === 'frost' && mode === 'window' ? 'frost-window' : screen;
+const name =
+  screen === 'crystal3'
+    ? 'crystal3d'
+    : screen === 'frost' && mode === 'window'
+      ? 'frost-window'
+      : screen;
 const output = option('--out', `docs/videos/${name}.mp4`);
 if (
   !Number.isFinite(seconds) ||
   seconds <= 0 ||
   !Number.isInteger(steps) ||
-  steps < 1 ||
+  steps < 0 ||
   !Number.isInteger(warmup) ||
   warmup < 0
 ) {
@@ -37,6 +43,9 @@ try {
   const { page, check } = await openScene(browser, screen, {
     mode,
   });
+  if (screen === 'crystal3') {
+    await page.evaluate((id) => window.snow.setPreset(id), preset);
+  }
   for (let done = 0; done < warmup; done += 100) {
     await page.evaluate((count) => window.captureFrame(count), Math.min(100, warmup - done));
   }
@@ -74,11 +83,11 @@ try {
   });
   for (let frame = 0; frame < Math.round(seconds * 30); frame++) {
     await page.evaluate(
-      ({ frame, steps }) => {
+      async ({ frame, steps }) => {
         if (frame === 0) {
           window.snow.draw();
         } else {
-          window.captureFrame(steps);
+          await window.captureFrame(steps);
         }
       },
       { frame, steps },
@@ -112,6 +121,7 @@ try {
         height: 1080,
         fps: 30,
         mode,
+        preset,
       },
       null,
       2,

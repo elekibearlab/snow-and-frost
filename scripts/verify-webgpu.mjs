@@ -1,4 +1,4 @@
-﻿import { writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { launchBrowser, openScene } from './browser.mjs';
 const browser = await launchBrowser();
 try {
@@ -84,6 +84,23 @@ try {
       stepsPerSecond: 60000 / (performance.now() - start),
     });
     legacy.dispose();
+    const legacyWindow = new LegacyFrost(
+      4320,
+      'window',
+      { ...windowFrostParameters },
+      undefined,
+      2430,
+    );
+    start = performance.now();
+    legacyWindow.step(30);
+    legacyWindow.canvas.getContext('webgl2').finish();
+    benchmark.push({
+      backend: 'WebGL2',
+      model: 'window',
+      size: '4320x2430',
+      stepsPerSecond: 30000 / (performance.now() - start),
+    });
+    legacyWindow.dispose();
     for (const mode of ['crystal', 'single', 'window']) {
       const gpu =
         mode === 'crystal'
@@ -109,7 +126,17 @@ try {
       });
       gpu.dispose();
     }
-    return { adapter: (await navigator.gpu.requestAdapter()).info, cases, benchmark };
+    const info = (await navigator.gpu.requestAdapter()).info;
+    return {
+      adapter: {
+        vendor: info.vendor,
+        architecture: info.architecture,
+        device: info.device,
+        description: info.description,
+      },
+      cases,
+      benchmark,
+    };
   });
   check();
   await writeFile('docs/webgpu-validation.json', JSON.stringify(report, null, 2));

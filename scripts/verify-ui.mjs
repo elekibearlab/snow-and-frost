@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { launchBrowser, openScene } from './browser.mjs';
 const browser = await launchBrowser();
@@ -67,6 +67,8 @@ try {
   });
   await page.evaluate(() => window.captureFrame(6000));
   await page.screenshot({ path: 'docs/images/ui-en.png' });
+  await page.keyboard.press('KeyM');
+  await page.waitForFunction(() => window.ready && window.snow.screen === 'crystal3');
   await page.keyboard.press('KeyM');
   await page.waitForFunction(() => window.ready && window.snow.screen === 'frost');
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });

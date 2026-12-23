@@ -21,7 +21,7 @@ export async function launchBrowser() {
   return puppeteer.launch({
     executablePath,
     headless: true,
-    userDataDir: resolve(cache, 'profile'),
+    userDataDir: resolve(cache, process.env.SNOW_PROFILE ?? 'profile'),
     env: { ...process.env, TEMP: cache, TMP: cache, TMPDIR: cache },
     args: process.env.SOFTWARE_GL
       ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox']
