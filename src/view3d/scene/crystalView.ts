@@ -20,6 +20,10 @@ import type { Crystal3Gpu } from './crystal3Gpu';
 import { SurfaceReadback } from './surfaceReadback';
 import type { Surface } from './surfaceWorker';
 
+// Largest share of the frame the grown ice may cover, per edge.
+const FILL_WIDTH = 0.72;
+const FILL_HEIGHT = 0.8;
+
 export class Crystal3View {
   readonly renderer: WebGPURenderer;
   readonly scene = new Scene();
@@ -221,8 +225,11 @@ export class Crystal3View {
         bottom = Math.min(bottom, y);
         top = Math.max(top, y);
       }
+      // Contain-fit against both frame edges: a flat crystal fills the wide
+      // frame instead of being limited by the short side.
       if (
-        Math.max(right - left, top - bottom) > 2 * shortSide * 0.77 ||
+        right - left > 2 * tangent * this.camera.aspect * FILL_WIDTH ||
+        top - bottom > 2 * tangent * FILL_HEIGHT ||
         Math.max(-left, right) > tangent * this.camera.aspect * 0.92 ||
         Math.max(-bottom, top) > tangent * 0.92
       ) {

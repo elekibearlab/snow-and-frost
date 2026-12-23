@@ -36,8 +36,15 @@ async function measureFrame(png) {
   assert.ok(right >= left && bottom >= top, 'The capture contains no crystal');
   const width = right - left + 1;
   const height = bottom - top + 1;
-  const shortSide = Math.min(image.width, image.height);
-  return { width, height, shortSide, fraction: Math.max(width, height) / shortSide };
+  // Contain-fit: the crystal reaches about 72% of the width or 80% of the height.
+  const fraction = Math.max(width / (image.width * 0.9), height / image.height);
+  return {
+    width,
+    height,
+    widthShare: width / image.width,
+    heightShare: height / image.height,
+    fraction,
+  };
 }
 
 try {
@@ -105,11 +112,8 @@ try {
         path: `docs/images/${id === 'dendrite' && angle === 'oblique' ? '' : 'validation/'}crystal3d-${id}-${angle}.png`,
       });
       framing[angle] = await measureFrame(png);
-      if (angle === 'side' && ['plate', 'dendrite'].includes(id)) {
-        framing[angle].fraction = framing[angle].width / framing[angle].shortSide;
-      }
       const { fraction } = framing[angle];
-      assert.ok(fraction >= 0.7 && fraction <= 0.8, `${id} / ${angle}: ${fraction}`);
+      assert.ok(fraction >= 0.7 && fraction <= 0.82, `${id} / ${angle}: ${fraction}`);
     }
     check();
     report.push({ id, ...metrics, framing });

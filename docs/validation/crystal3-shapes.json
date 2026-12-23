@@ -18,22 +18,25 @@
       "sixfoldDifferenceFraction": 0,
       "framing": {
         "oblique": {
-          "width": 831,
-          "height": 532,
-          "shortSide": 1080,
-          "fraction": 0.7694444444444445
+          "width": 1195,
+          "height": 795,
+          "widthShare": 0.6223958333333334,
+          "heightShare": 0.7361111111111112,
+          "fraction": 0.7361111111111112
         },
         "side": {
-          "width": 832,
-          "height": 229,
-          "shortSide": 1080,
-          "fraction": 0.7703703703703704
+          "width": 1383,
+          "height": 409,
+          "widthShare": 0.7203125,
+          "heightShare": 0.3787037037037037,
+          "fraction": 0.8003472222222222
         },
         "top": {
-          "width": 832,
-          "height": 767,
-          "shortSide": 1080,
-          "fraction": 0.7703703703703704
+          "width": 938,
+          "height": 864,
+          "widthShare": 0.48854166666666665,
+          "heightShare": 0.8,
+          "fraction": 0.8
         }
       }
     },
@@ -55,22 +58,25 @@
       "sixfoldDifferenceFraction": 0,
       "framing": {
         "oblique": {
-          "width": 833,
-          "height": 531,
-          "shortSide": 1080,
-          "fraction": 0.7712962962962963
+          "width": 1195,
+          "height": 789,
+          "widthShare": 0.6223958333333334,
+          "heightShare": 0.7305555555555555,
+          "fraction": 0.7305555555555555
         },
         "side": {
-          "width": 832,
-          "height": 197,
-          "shortSide": 1080,
-          "fraction": 0.7703703703703704
+          "width": 1382,
+          "height": 357,
+          "widthShare": 0.7197916666666667,
+          "heightShare": 0.33055555555555555,
+          "fraction": 0.7997685185185185
         },
         "top": {
-          "width": 832,
-          "height": 766,
-          "shortSide": 1080,
-          "fraction": 0.7703703703703704
+          "width": 938,
+          "height": 864,
+          "widthShare": 0.48854166666666665,
+          "heightShare": 0.8,
+          "fraction": 0.8
         }
       }
     },
@@ -92,22 +98,25 @@
       "sixfoldDifferenceFraction": 0,
       "framing": {
         "oblique": {
-          "width": 285,
-          "height": 832,
-          "shortSide": 1080,
-          "fraction": 0.7703703703703704
+          "width": 298,
+          "height": 865,
+          "widthShare": 0.15520833333333334,
+          "heightShare": 0.8009259259259259,
+          "fraction": 0.8009259259259259
         },
         "side": {
-          "width": 215,
-          "height": 831,
-          "shortSide": 1080,
-          "fraction": 0.7694444444444445
+          "width": 223,
+          "height": 864,
+          "widthShare": 0.11614583333333334,
+          "heightShare": 0.8,
+          "fraction": 0.8
         },
         "top": {
-          "width": 832,
-          "height": 780,
-          "shortSide": 1080,
-          "fraction": 0.7703703703703704
+          "width": 922,
+          "height": 864,
+          "widthShare": 0.48020833333333335,
+          "heightShare": 0.8,
+          "fraction": 0.8
         }
       }
     },
@@ -129,22 +138,25 @@
       "sixfoldDifferenceFraction": 0,
       "framing": {
         "oblique": {
-          "width": 736,
-          "height": 832,
-          "shortSide": 1080,
-          "fraction": 0.7703703703703704
+          "width": 768,
+          "height": 865,
+          "widthShare": 0.4,
+          "heightShare": 0.8009259259259259,
+          "fraction": 0.8009259259259259
         },
         "side": {
-          "width": 776,
-          "height": 832,
-          "shortSide": 1080,
-          "fraction": 0.7703703703703704
+          "width": 798,
+          "height": 861,
+          "widthShare": 0.415625,
+          "heightShare": 0.7972222222222223,
+          "fraction": 0.7972222222222223
         },
         "top": {
-          "width": 832,
-          "height": 769,
-          "shortSide": 1080,
-          "fraction": 0.7703703703703704
+          "width": 936,
+          "height": 864,
+          "widthShare": 0.4875,
+          "heightShare": 0.8,
+          "fraction": 0.8
         }
       }
     }
@@ -153,7 +165,7 @@
     "width": 1920,
     "height": 1080,
     "stepsPerFrame": 6,
-    "fps": 59.86828976323457,
+    "fps": 59.69258319618386,
     "includesSurfaceWorker": true
   }
 }
