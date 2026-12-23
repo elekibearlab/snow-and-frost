@@ -55,13 +55,13 @@ for (const [row, screen] of ['crystal', 'frost', 'frost-window', 'winter', 'crys
     `.cache/review-${screen}-%03d.png`,
   ]);
   for (const [column, frame] of [0, 149, 299].entries()) {
-    const framePath = `docs/images/film-${screen}-${String(frame).padStart(3, '0')}.png`;
+    const framePath = `docs/images/validation/film-${screen}-${String(frame).padStart(3, '0')}.png`;
     await writeFile(
       framePath,
       await readFile(`.cache/review-${screen}-${String(column).padStart(3, '0')}.png`),
     );
     const image = await loadImage(
-      `docs/images/film-${screen}-${String(frame).padStart(3, '0')}.png`,
+      `docs/images/validation/film-${screen}-${String(frame).padStart(3, '0')}.png`,
     );
     context.drawImage(image, column * 480, row * 295 + 25, 480, 270);
     context.fillStyle = '#b9d8ec';
@@ -69,8 +69,8 @@ for (const [row, screen] of ['crystal', 'frost', 'frost-window', 'winter', 'crys
     context.fillText(`${screen} / frame ${frame}`, column * 480 + 12, row * 295 + 19);
   }
 }
-await writeFile('docs/images/video-contact-sheet.png', sheet.toBuffer('image/png'));
-await writeFile('docs/video-validation.json', JSON.stringify(report, null, 2));
+await writeFile('docs/images/validation/video-contact-sheet.png', sheet.toBuffer('image/png'));
+await writeFile('docs/validation/video-validation.json', JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));
 
 const growth = createCanvas(1440, 295),
@@ -78,10 +78,10 @@ const growth = createCanvas(1440, 295),
 growthContext.fillStyle = '#050e20';
 growthContext.fillRect(0, 0, 1440, 295);
 for (const [column, step] of [6000, 12000, 18000].entries()) {
-  const image = await loadImage(`docs/images/frost-window-${step}.png`);
+  const image = await loadImage(`docs/images/validation/frost-window-${step}.png`);
   growthContext.drawImage(image, column * 480, 25, 480, 270);
   growthContext.fillStyle = '#b9d8ec';
   growthContext.font = '16px sans-serif';
   growthContext.fillText(`Window frost / ${step} steps`, column * 480 + 12, 19);
 }
-await writeFile('docs/images/frost-window-growth.png', growth.toBuffer('image/png'));
+await writeFile('docs/images/validation/frost-window-growth.png', growth.toBuffer('image/png'));

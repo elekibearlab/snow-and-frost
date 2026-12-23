@@ -36,7 +36,7 @@ if (
   throw new Error('Use positive seconds, positive integer steps, and nonnegative integer warmup');
 }
 await mkdir(dirname(output), { recursive: true });
-await mkdir('docs/images', { recursive: true });
+await mkdir('docs/images/validation', { recursive: true });
 const browser = await launchBrowser();
 let encoder;
 try {
@@ -94,7 +94,10 @@ try {
     );
     const image = await page.screenshot({ type: 'png' });
     if ([0, Math.round(seconds * 15) - 1, Math.round(seconds * 30) - 1].includes(frame)) {
-      await writeFile(`docs/images/film-${name}-${String(frame).padStart(3, '0')}.png`, image);
+      await writeFile(
+        `docs/images/validation/film-${name}-${String(frame).padStart(3, '0')}.png`,
+        image,
+      );
     }
     if (!encoder.stdin.write(image)) {
       await once(encoder.stdin, 'drain');

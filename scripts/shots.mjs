@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
-import { launchBrowser, openScene } from './browser.mjs';
+import { launchBrowser, openScene, waitForStats } from './browser.mjs';
 const browser = await launchBrowser();
-await mkdir('docs/images', { recursive: true });
+await mkdir('docs/images/validation', { recursive: true });
 try {
   for (const [screen, mode, steps, name] of [
     ['frost', 'single', 6000, 'frost-single'],
@@ -13,16 +13,18 @@ try {
     for (let done = 0; done < steps; done += 100) {
       await page.evaluate(() => window.captureFrame(100));
       if (mode === 'window' && screen === 'frost' && [6000, 12000, 18000].includes(done + 100)) {
-        await page.screenshot({ path: `docs/images/frost-window-${done + 100}.png` });
+        await page.screenshot({ path: `docs/images/validation/frost-window-${done + 100}.png` });
       }
     }
-    await page.screenshot({ path: `docs/images/${name}.png` });
+    await page.screenshot({
+      path: `docs/images/${name === 'frost-single' ? 'validation/' : ''}${name}.png`,
+    });
     if (screen === 'frost') {
       await page.evaluate(() => {
         window.snow.temperatureView = true;
         window.snow.draw();
       });
-      await page.screenshot({ path: `docs/images/${name}-temperature.png` });
+      await page.screenshot({ path: `docs/images/validation/${name}-temperature.png` });
       const metrics = await page.evaluate(async () => {
         const state = await window.snow.frost.readState();
         let cells = 0;
@@ -63,7 +65,7 @@ try {
           ),
         };
       });
-      await writeFile(`docs/${name}-metrics.json`, JSON.stringify(metrics, null, 2));
+      await writeFile(`docs/validation/${name}-metrics.json`, JSON.stringify(metrics, null, 2));
     }
     check();
     console.log(`${name}: ${steps} steps`);
@@ -77,7 +79,10 @@ try {
       height: 900,
     });
     await page.evaluate(() => window.captureFrame(3000));
-    await page.screenshot({ path: `docs/images/ui-${lang}.png` });
+    await waitForStats(page);
+    await page.screenshot({
+      path: `docs/images/${lang === 'ja' ? '' : 'validation/'}ui-${lang}.png`,
+    });
     check();
     await page.close();
   }

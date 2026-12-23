@@ -1,0 +1,67 @@
+[
+  {
+    "screen": "crystal",
+    "mode": "single",
+    "speed": 24,
+    "fps": 60.07208650398381,
+    "stepsPerSecond": 1423.7084501444162,
+    "liveBufferBytes": 20615376,
+    "peakBufferBytes": 20615392,
+    "bufferAllocations": 8,
+    "workerMessages": 0,
+    "workerBytes": 0,
+    "workerMilliseconds": null
+  },
+  {
+    "screen": "crystal3",
+    "mode": "single",
+    "speed": 6,
+    "fps": 56.815491690894675,
+    "stepsPerSecond": 340.89295014536805,
+    "liveBufferBytes": 203761684,
+    "peakBufferBytes": 269030692,
+    "bufferAllocations": 36,
+    "workerMessages": 12,
+    "workerBytes": 783456192,
+    "workerMilliseconds": 49.108333334326744
+  },
+  {
+    "screen": "frost",
+    "mode": "single",
+    "speed": 20,
+    "fps": 59.98350453589511,
+    "stepsPerSecond": 1199.6700907179022,
+    "liveBufferBytes": 33231056,
+    "peakBufferBytes": 33231072,
+    "bufferAllocations": 8,
+    "workerMessages": 0,
+    "workerBytes": 0,
+    "workerMilliseconds": null
+  },
+  {
+    "screen": "frost",
+    "mode": "window",
+    "speed": 8,
+    "fps": 59.72229134577611,
+    "stepsPerSecond": 477.77833076620885,
+    "liveBufferBytes": 524532944,
+    "peakBufferBytes": 524532960,
+    "bufferAllocations": 8,
+    "workerMessages": 0,
+    "workerBytes": 0,
+    "workerMilliseconds": null
+  },
+  {
+    "screen": "winter",
+    "mode": "window",
+    "speed": 8,
+    "fps": 59.56665260196565,
+    "stepsPerSecond": 476.5332208157252,
+    "liveBufferBytes": 524532944,
+    "peakBufferBytes": 524532960,
+    "bufferAllocations": 8,
+    "workerMessages": 0,
+    "workerBytes": 0,
+    "workerMilliseconds": null
+  }
+]

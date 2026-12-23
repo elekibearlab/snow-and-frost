@@ -12,7 +12,7 @@
 - 小格子のCPU/GPU比較: 結晶51×51・120ステップ・5種の付着セル不一致0、質量最大差0.00001181。霜96×64・120ステップ・雑音ありでp最大差0.000001073、T最大差0.000000358。
 - 移行前後の計算速度: 結晶401²はCPU約221→WebGPU約5714ステップ/秒、霜512²はWebGL2約1685→WebGPU約10714。窓4320×2430は約371ステップ/秒。GPU完了待ちを含む。再計測値と方法は下のJSONを参照。
 
-数値: [webgpu-validation.json](webgpu-validation.json)。①のコミット: `e8bbfdf`。
+数値: [validation/webgpu-validation.json](validation/webgpu-validation.json)。①のコミット: `e8bbfdf`。
 
 ## ② 描画と画面
 
@@ -28,7 +28,7 @@
 
 ### 長時間の数値差
 
-[crystal-webgpu-shapes.json](crystal-webgpu-shapes.json) にCPUと同じ停止ステップでの比較を記録。半径は全て0〜1セルの差。付着セル数の差は樹枝約0.24%、星約0.80%、板約0.29%、角から枝約9.64%、細い枝約4.20%。Float64からFloat32への変更で閾値を通る時刻が変わり、長時間では分岐差が蓄積する。完全なセル一致ではなく、既存5種の形を保っていることを画像で確認した。短期の数値比較と長期の見た目の確認を区別する。
+[validation/crystal-webgpu-shapes.json](validation/crystal-webgpu-shapes.json) にCPUと同じ停止ステップでの比較を記録。半径は全て0〜1セルの差。付着セル数の差は樹枝約0.24%、星約0.80%、板約0.29%、角から枝約9.64%、細い枝約4.20%。Float64からFloat32への変更で閾値を通る時刻が変わり、長時間では分岐差が蓄積する。完全なセル一致ではなく、既存5種の形を保っていることを画像で確認した。短期の数値比較と長期の見た目の確認を区別する。
 
 窓27000ステップでは中央40%の凍結率0%、角10%の凍結率約57.1%。霜の枝先は直線で切れず、月と空の中央が残り、下辺の木も霜越しに見える。
 
@@ -44,7 +44,7 @@
 | 冬     |                 2 | 54.9 |
 | 結晶3D |                 2 | 55.8 |
 
-最終版の再計測は [ui-validation.json](ui-validation.json)、3Dは [crystal3-shapes.json](crystal3-shapes.json)。窓・冬は4320×2430の細い枝を保つため、通常画面の初期速度を2に下げた。撮影の90ステップ/フレームは実時間で50fpsを出せる条件ではない。最初にFPSだけを上げて成長速度も同じと誤解させないよう、ステップ数を併記する。
+最終版の再計測は [validation/ui-validation.json](validation/ui-validation.json)、3Dは [validation/crystal3-shapes.json](validation/crystal3-shapes.json)。窓・冬は4320×2430の細い枝を保つため、通常画面の初期速度を2に下げた。撮影の90ステップ/フレームは実時間で50fpsを出せる条件ではない。最初にFPSだけを上げて成長速度も同じと誤解させないよう、ステップ数を併記する。
 
 ## ③ 3D
 
@@ -54,7 +54,7 @@
 - GPUから面更新時だけ状態を読み、Workerでマーチングキューブの面と法線を作る。three.jsのWebGPURenderer、半透明の氷材質、屈折率1.31、環境照明と縁の反射。ドラッグ／ホイール操作とゆっくりした自動回転。
 - 小格子21×21×15、100ステップ、ドリフトありのCPU/GPU比較は4種で付着不一致0、質量最大差0.000003934。201×201×101の計算は約523ステップ/秒。
 
-数値: [crystal3-gpu-validation.json](crystal3-gpu-validation.json) / [crystal3-shapes.json](crystal3-shapes.json)。
+数値: [validation/crystal3-gpu-validation.json](validation/crystal3-gpu-validation.json) / [validation/crystal3-shapes.json](validation/crystal3-shapes.json)。
 
 ### 原典との差・制約
 
@@ -67,7 +67,7 @@
 
 アプリのtypecheck、vitest、format:check、build、CPU/GPU比較、UI検査を実行。親リポジトリの `npm run lint` はESLint後のtscで既存エラー（exp-game-003のthree参照、farm-checkの.ts import、ThumbponProject等）により失敗。依頼範囲外のため変更していない。
 
-ビルド済み画面を撮影。動画は1920×1080・30fps・300フレーム・10秒・H.264。4本は初期状態から結晶24、霜1粒20、窓と冬90ステップ/フレーム。3Dは樹枝を15000ステップまで進める指示（境界前で成長停止）で育て、その後は成長0で自動回転を撮る。ffprobeの検査と圧縮後の0／149／299フレームは [video-validation.json](video-validation.json) とcontact sheetに残す。
+ビルド済み画面を撮影。動画は1920×1080・30fps・300フレーム・10秒・H.264。4本は初期状態から結晶24、霜1粒20、窓と冬90ステップ/フレーム。3Dは樹枝を15000ステップまで進める指示（境界前で成長停止）で育て、その後は成長0で自動回転を撮る。ffprobeの検査と圧縮後の0／149／299フレームは [validation/video-validation.json](validation/video-validation.json) とcontact sheetに残す。
 
 ```powershell
 npm run typecheck
@@ -98,29 +98,29 @@ node scripts/review.mjs
 
 アプリのルート `tools/samples/snow-and-frost/` からの相対パス。MP4と設定は `docs/videos/` にローカル保存（Git対象外）。
 
-| 内容             | パス                                                                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 結晶5種          | [docs/images/crystal-contact-sheet.png](images/crystal-contact-sheet.png)                                                 |
-| 水蒸気・格子     | [docs/images/crystal-vapor.png](images/crystal-vapor.png) / [docs/images/crystal-lattice.png](images/crystal-lattice.png) |
-| 霜1粒            | [docs/images/frost-single.png](images/frost-single.png)                                                                   |
-| 窓の霜           | [docs/images/frost-window.png](images/frost-window.png)                                                                   |
-| 窓の成長3時点    | [docs/images/frost-window-growth.png](images/frost-window-growth.png)                                                     |
-| 冬               | [docs/images/winter.png](images/winter.png)                                                                               |
-| 日本語UI・結晶2D | [docs/images/ui-ja.png](images/ui-ja.png)                                                                                 |
-| 日本語UI・結晶3D | [docs/images/ui-crystal3-ja.png](images/ui-crystal3-ja.png)                                                               |
-| 日本語UI・霜     | [docs/images/ui-frost-window-ja.png](images/ui-frost-window-ja.png)                                                       |
-| 日本語UI・冬     | [docs/images/ui-winter-ja.png](images/ui-winter-ja.png)                                                                   |
-| 英語UI           | [docs/images/ui-en.png](images/ui-en.png)                                                                                 |
-| 3D・4種×3方向    | [docs/images/crystal3d-contact-sheet.png](images/crystal3d-contact-sheet.png)                                             |
-| 3D・個別画像     | `docs/images/crystal3d-{plate,dendrite,column,prism}-{oblique,side,top}.png`                                              |
-| 動画5本の3時点   | [docs/images/video-contact-sheet.png](images/video-contact-sheet.png)                                                     |
-| 結晶2D・10秒     | [docs/videos/crystal.mp4](videos/crystal.mp4)                                                                             |
-| 霜1粒・10秒      | [docs/videos/frost.mp4](videos/frost.mp4)                                                                                 |
-| 窓の霜・10秒     | [docs/videos/frost-window.mp4](videos/frost-window.mp4)                                                                   |
-| 冬・10秒         | [docs/videos/winter.mp4](videos/winter.mp4)                                                                               |
-| 結晶3D・10秒回転 | [docs/videos/crystal3d.mp4](videos/crystal3d.mp4)                                                                         |
+| 内容             | パス                                                                                                                                                                  |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 結晶5種          | [docs/images/validation/crystal-contact-sheet.png](images/validation/crystal-contact-sheet.png)                                                                       |
+| 水蒸気・格子     | [docs/images/validation/crystal-vapor.png](images/validation/crystal-vapor.png) / [docs/images/validation/crystal-lattice.png](images/validation/crystal-lattice.png) |
+| 霜1粒            | [docs/images/validation/frost-single.png](images/validation/frost-single.png)                                                                                         |
+| 窓の霜           | [docs/images/frost-window.png](images/frost-window.png)                                                                                                               |
+| 窓の成長3時点    | [docs/images/validation/frost-window-growth.png](images/validation/frost-window-growth.png)                                                                           |
+| 冬               | [docs/images/winter.png](images/winter.png)                                                                                                                           |
+| 日本語UI・結晶2D | [docs/images/ui-ja.png](images/ui-ja.png)                                                                                                                             |
+| 日本語UI・結晶3D | [docs/images/validation/ui-crystal3-ja.png](images/validation/ui-crystal3-ja.png)                                                                                     |
+| 日本語UI・霜     | [docs/images/validation/ui-frost-window-ja.png](images/validation/ui-frost-window-ja.png)                                                                             |
+| 日本語UI・冬     | [docs/images/validation/ui-winter-ja.png](images/validation/ui-winter-ja.png)                                                                                         |
+| 英語UI           | [docs/images/validation/ui-en.png](images/validation/ui-en.png)                                                                                                       |
+| 3D・4種×3方向    | [docs/images/validation/crystal3d-contact-sheet.png](images/validation/crystal3d-contact-sheet.png)                                                                   |
+| 3D・個別画像     | `docs/images/validation/crystal3d-{plate,dendrite,column,prism}-{oblique,side,top}.png`                                                                               |
+| 動画5本の3時点   | [docs/images/validation/video-contact-sheet.png](images/validation/video-contact-sheet.png)                                                                           |
+| 結晶2D・10秒     | [docs/videos/crystal.mp4](videos/crystal.mp4)                                                                                                                         |
+| 霜1粒・10秒      | [docs/videos/frost.mp4](videos/frost.mp4)                                                                                                                             |
+| 窓の霜・10秒     | [docs/videos/frost-window.mp4](videos/frost-window.mp4)                                                                                                               |
+| 冬・10秒         | [docs/videos/winter.mp4](videos/winter.mp4)                                                                                                                           |
+| 結晶3D・10秒回転 | [docs/videos/crystal3d.mp4](videos/crystal3d.mp4)                                                                                                                     |
 
-各動画に `<画面>.settings.json` を併置。圧縮後の抽出画像は `docs/images/film-<画面>-000.png` / `149.png` / `299.png`。
+各動画に `<画面>.settings.json` を併置。圧縮後の抽出画像は `docs/images/validation/film-<画面>-000.png` / `149.png` / `299.png`。
 
 ## 第 4 段階の仕上げ（Claude、2026-12-23）
 
@@ -132,3 +132,53 @@ Codex が使用量の上限で 3D の途中で止まったため、残りを Cla
 - 冬の絵の景色: WebGPU のシェーダーで描き直した木が段々のギザギザになり、小屋も消えていた。景色は動かないので、第 2 段階の Canvas2D の描き方（`WinterView.ts` の `drawLandscape`）で 1 回だけ描いて WebGPU のテクスチャに貼る形に戻した。毎フレーム GPU で描くのは雪と霜だけ
 - 舞う結晶の色: 結晶の画面の palette（濃い水色）だと貼り絵のように浮いたので、白に近い薄い青に
 - winter.png と winter.mp4 を撮り直した（`docs/images/film-winter-*.png`）
+
+## 画面分割と描画の改善（2026-12-23）
+
+Codex（GPT-6）が `009-refactor.md` を実施。比較元は `ea1e8c4`。4 画面を個別の view に置き、デバイス・計算パス・連続補間の描画を共通化した。
+
+- 結晶 2D は氷の量と水の層から厚みを色に写し、質量勾配の陰影と反射で枝の筋や板の段差を見せる。
+- 結晶 3D は小さい種から育ちが見える距離で始まり、育った面の投影が画面短辺の約 76% に収まるようカメラを寄せる。屈折・環境の反射・視線角で強まる縁の光を使い、頂点の法線を周囲と平均して段差の反射を和らげた。
+- 冬の霜は窓の縁で強く、内側で透ける。舞う結晶は 130 個から 92 個に絞り、手前の 5 個のサイズを上げて枝先を見せた。
+- 作業バッファには実際に使う成分だけを保持する。霜のフラックスは 2 成分。非表示の画面の格子や雪スプライト用バッファは確保しない。3D の面更新では表示用密度だけを読み戻し、Worker は氷の周囲の領域を切り出して面を作る。格子のサイズ、計算式、プリセットの値は従来と同じ。
+
+### 性能の前後比較
+
+Windows、RTX 5070（610.88）、ヘッドレス Chrome。1920×1080、DPR 1。既定のステップ数で 30 フレームをウォームアップした後、`requestAnimationFrame` と GPU 完了待ちを含めて 240 フレーム計測した。ステップ／秒は実際に進んだ格子ステップを使う。GPU バッファ量は、ブラウザ内で `GPUDevice.createBuffer` と `GPUBuffer.destroy` を記録した計測終了時のバッファ容量の合計。テクスチャ、ドライバー内の確保、JS ヒープは集計外。
+
+| 画面    | ステップ/フレーム | FPS 前 → 後 | ステップ/秒 前 → 後 | GPU バッファ MiB 前 → 後 |
+| ------- | ----------------: | ----------: | ------------------: | -----------------------: |
+| 結晶 2D |                24 | 60.1 → 60.2 |         1424 → 1438 |               19.7 → 5.6 |
+| 結晶 3D |                 6 | 56.8 → 59.4 |           341 → 356 |            194.3 → 186.9 |
+| 霜 1 粒 |                20 | 60.0 → 60.1 |         1200 → 1202 |              31.7 → 10.0 |
+| 窓の霜  |                 8 | 59.7 → 59.9 |           478 → 480 |            500.2 → 400.5 |
+| 冬      |                 8 | 59.6 → 60.0 |           477 → 480 |            500.2 → 406.6 |
+
+3D は計測区間の Worker 送信が前後とも 12 回。表示に必要な 1 成分へ絞ったため、1 回の転送は 62.3 → 15.6 MiB。送信から応答までは平均 49.1 → 6.6 ms。GPU バッファのピークは 256.6 → 186.9 MiB。120 ステップごとの更新条件は従来どおり。フレームレートが約 60 の画面は、主に GPU バッファ容量が減った。2D のステップ数には結晶が停止半径に達した時点の差も含まれる。
+
+元データは [変更前](validation/refactor-before-validation.json) と [変更後](validation/refactor-after-validation.json)。同じサーバーに対して `node scripts/benchmark.mjs docs/validation/<出力名>.json` で採取できる。
+
+### 検査と静止画
+
+| 画面    | 通常 UI                                               | 撮影モードと前後比較                                                                                    |
+| ------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| 結晶 2D | [日本語 UI](images/ui-ja.png)                         | [5 種の比較](images/validation/before-after-crystal2d.png)                                              |
+| 結晶 3D | [日本語 UI](images/validation/ui-crystal3-ja.png)     | [4 種×3 方向の比較](images/validation/before-after-crystal3d.png)                                       |
+| 霜      | [日本語 UI](images/validation/ui-frost-window-ja.png) | [窓の霜の比較](images/validation/before-after-frost.png)、[霜 1 粒](images/validation/frost-single.png) |
+| 冬      | [日本語 UI](images/validation/ui-winter-ja.png)       | [冬景色の比較](images/validation/before-after-winter.png)                                               |
+
+`verify:gpu`、`verify:gpu3` のケースごとの比較値は `ea1e8c4` と一致。成長済みの 2D 5 種の半径・セル数、3D 4 種の範囲・セル数と 60° 回転時の付着セル不一致数（全て 0）、窓の霜の凍結率も一致した。4 画面を通常 UI と `?capture=1` で開く検査は `verify:ui` に含めた。
+
+```powershell
+npm run dev
+# 別ターミナルで実行
+npm run verify:gpu
+npm run verify:gpu3
+npm run shots:crystal
+npm run shots:3d
+npm run shots
+npm run verify:ui
+node scripts/compare-shots.mjs ea1e8c4
+```
+
+動画とその抜き出し画像は第 4 段階の記録。今回の撮り直しは静止画。

@@ -4,13 +4,13 @@ const browser = await launchBrowser();
 try {
   const { page, check } = await openScene(browser, 'crystal');
   const report = await page.evaluate(async () => {
-    const { Crystal } = await import('/src/core/Crystal.ts');
-    const { CrystalGpu } = await import('/src/render/CrystalGpu.ts');
-    const { FrostGpu } = await import('/src/render/FrostGpu.ts');
-    const { FrostGpu: LegacyFrost } = await import('/src/render/FrostWebGL.ts');
+    const { Crystal } = await import('/src/core/crystal.ts');
+    const { CrystalGpu } = await import('/src/view2d/scene/crystalGpu.ts');
+    const { FrostGpu } = await import('/src/shared/frost/frostGpu.ts');
+    const { FrostGpu: LegacyFrost } = await import('/scripts/legacy/frostWebGL.ts');
     const { createFrost, stepFrost, frostParameters, windowFrostParameters } =
-      await import('/src/core/Frost.ts');
-    const { crystalPresets } = await import('/src/data/Presets.ts');
+      await import('/src/core/frost.ts');
+    const { crystalPresets } = await import('/src/data/presets.ts');
     const device = window.snow.device;
     const cases = [];
     for (const preset of crystalPresets) {
@@ -139,7 +139,7 @@ try {
     };
   });
   check();
-  await writeFile('docs/webgpu-validation.json', JSON.stringify(report, null, 2));
+  await writeFile('docs/validation/webgpu-validation.json', JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
 } finally {
   await browser.close();

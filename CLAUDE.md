@@ -1,6 +1,7 @@
-# Snow & Frost サンプル
+﻿# Snow & Frost サンプル
 
-作業前に [コードガイド](docs/code_guide.md) と [数値仕様](docs/spec.md) を読むこと。
-Gravner–Griffeath の結晶と Kobayashi のフェーズフィールドを、式から読める形に保つ。
-式や初期条件を変更したら CPU/GPU 比較、結晶 PNG、霜と冬の画像を撮り直す。
-このアプリだけで動作させ、外部サービスやチャンネルへの導線を追加しない。
+作業前に [コードガイド](docs/code_guide.md) と [数値仕様](docs/spec.md) を読む。
+Gravner–Griffeath の結晶と Kobayashi の霜を、式と更新順から読める形に保つ。
+画面の組み立ては physarum、reaction-diffusion、boids にそろえる。
+式・初期条件・描画を変えたら [検証と撮影](docs/validation.md) を参照する。
+このアプリだけで動作させる。

@@ -1,0 +1,97 @@
+{
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "blackwell",
+    "device": "",
+    "description": ""
+  },
+  "cases": [
+    {
+      "model": "crystal",
+      "preset": "fern",
+      "steps": 120,
+      "attachedMismatch": 0,
+      "massMax": 0.000005168984955172817
+    },
+    {
+      "model": "crystal",
+      "preset": "stellar",
+      "steps": 120,
+      "attachedMismatch": 0,
+      "massMax": 0.000007363209429733786
+    },
+    {
+      "model": "crystal",
+      "preset": "plate",
+      "steps": 120,
+      "attachedMismatch": 0,
+      "massMax": 0.000011809416180952326
+    },
+    {
+      "model": "crystal",
+      "preset": "sectored",
+      "steps": 120,
+      "attachedMismatch": 0,
+      "massMax": 0.000004721580532329739
+    },
+    {
+      "model": "crystal",
+      "preset": "needles",
+      "steps": 120,
+      "attachedMismatch": 0,
+      "massMax": 0.000009222507695305637
+    },
+    {
+      "model": "frost",
+      "mode": "single",
+      "steps": 120,
+      "phaseMax": 6.854534149169922e-7,
+      "temperatureMax": 3.5762786865234375e-7
+    },
+    {
+      "model": "frost",
+      "mode": "window",
+      "steps": 120,
+      "phaseMax": 0.0000010728836059570312,
+      "temperatureMax": 3.5762786865234375e-7
+    }
+  ],
+  "benchmark": [
+    {
+      "backend": "CPU",
+      "model": "crystal",
+      "size": "401x401",
+      "stepsPerSecond": 467.6539360438436
+    },
+    {
+      "backend": "WebGL2",
+      "model": "frost",
+      "size": "512x512",
+      "stepsPerSecond": 3225.80645781526
+    },
+    {
+      "backend": "WebGL2",
+      "model": "window",
+      "size": "4320x2430",
+      "stepsPerSecond": 340.522133846553
+    },
+    {
+      "backend": "WebGPU",
+      "model": "crystal",
+      "size": "401x401",
+      "stepsPerSecond": 883.6524295787648
+    },
+    {
+      "backend": "WebGPU",
+      "model": "single",
+      "size": "512x512",
+      "stepsPerSecond": 4615.384615384615
+    },
+    {
+      "backend": "WebGPU",
+      "model": "window",
+      "size": "4320x2430",
+      "stepsPerSecond": 437.95620437956205
+    }
+  ]
+}

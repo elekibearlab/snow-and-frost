@@ -32,7 +32,7 @@ export async function launchBrowser() {
 export async function openScene(
   browser,
   screen,
-  { capture = true, mode = 'single', lang = 'en', width = 1920, height = 1080 } = {},
+  { capture = true, manual = true, mode = 'single', lang = 'en', width = 1920, height = 1080 } = {},
 ) {
   const page = await browser.newPage();
   const errors = [];
@@ -43,11 +43,19 @@ export async function openScene(
     }
   });
   await page.setViewport({ width, height, deviceScaleFactor: 1 });
-  await page.goto(
-    `${process.env.ORIGIN ?? 'http://127.0.0.1:5199'}/?lang=${lang}&manual=1&capture=${capture ? 1 : 0}&mode=${mode}#${screen}`,
+  const response = await page.goto(
+    `${process.env.ORIGIN ?? 'http://127.0.0.1:5199'}/?lang=${lang}&manual=${Number(manual)}&capture=${capture ? 1 : 0}&mode=${mode}#${screen}`,
     { waitUntil: 'networkidle0' },
   );
-  await page.waitForFunction(() => window.ready, { timeout: 60000 });
+  if (!response?.ok() && response?.status() !== 304) {
+    throw new Error(`Could not load ${screen}: HTTP ${response?.status()}`);
+  }
+  await page.waitForFunction(() => window.ready || document.querySelector('[role=alert]'), {
+    timeout: 60000,
+  });
+  if (!(await page.evaluate(() => window.ready))) {
+    throw new Error(await page.$eval('[role=alert]', (element) => element.textContent));
+  }
   return {
     page,
     check() {
@@ -56,4 +64,14 @@ export async function openScene(
       }
     },
   };
+}
+
+export async function waitForStats(page) {
+  await page.waitForFunction(() => {
+    const stats = document.querySelectorAll('aside dl dd');
+    return (
+      stats[0]?.textContent === window.snow.steps.toLocaleString() &&
+      stats[1]?.textContent === window.snow.metrics.count.toLocaleString()
+    );
+  });
 }

@@ -1,4 +1,4 @@
-﻿import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { execFileSync } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
 
@@ -87,7 +87,7 @@ const report = {
   current,
   medianRatio: current.median / previous.median,
 };
-await writeFile('docs/branch-width-validation.json', JSON.stringify(report, null, 2));
+await writeFile('docs/validation/branch-width-validation.json', JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));
 if (report.medianRatio > 1 / 3) {
   throw new Error('Displayed median branch width exceeds one third of baseline');

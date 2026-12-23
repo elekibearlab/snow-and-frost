@@ -1,0 +1,44 @@
+{
+  "keyboard": true,
+  "unsupportedWebGPU": true,
+  "mobile": true,
+  "screenModes": true,
+  "benchmark": [
+    {
+      "screen": "crystal",
+      "mode": "single",
+      "fps": 60.563238115193265,
+      "speed": 24,
+      "steps": 2880,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "screen": "frost",
+      "mode": "single",
+      "fps": 60.398630964002415,
+      "speed": 20,
+      "steps": 2400,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "screen": "frost",
+      "mode": "window",
+      "fps": 60.441220911573716,
+      "speed": 8,
+      "steps": 960,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "screen": "winter",
+      "mode": "window",
+      "fps": 60.271220492214965,
+      "speed": 8,
+      "steps": 960,
+      "width": 1920,
+      "height": 1080
+    }
+  ]
+}

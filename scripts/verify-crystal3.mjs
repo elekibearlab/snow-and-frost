@@ -4,9 +4,9 @@ const browser = await launchBrowser();
 try {
   const { page, check } = await openScene(browser, 'crystal');
   const report = await page.evaluate(async () => {
-    const { createCrystal3, stepCrystal3 } = await import('/src/core/Crystal3.ts');
-    const { Crystal3Gpu } = await import('/src/render/Crystal3Gpu.ts');
-    const { crystal3Presets } = await import('/src/data/Presets3.ts');
+    const { createCrystal3, stepCrystal3 } = await import('/src/core/crystal3.ts');
+    const { Crystal3Gpu } = await import('/src/view3d/scene/crystal3Gpu.ts');
+    const { crystal3Presets } = await import('/src/data/presets3d.ts');
     const device = window.snow.device;
     const cases = [];
     for (const preset of crystal3Presets) {
@@ -44,7 +44,7 @@ try {
     return { cases, benchmark: { size: '201x201x101', stepsPerSecond } };
   });
   check();
-  await writeFile('docs/crystal3-gpu-validation.json', JSON.stringify(report, null, 2));
+  await writeFile('docs/validation/crystal3-gpu-validation.json', JSON.stringify(report, null, 2));
   console.log(report);
 } finally {
   await browser.close();

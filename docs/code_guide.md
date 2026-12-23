@@ -1,50 +1,64 @@
-# コードガイド
+﻿# コードガイド
 
-## 構成と依存方向
+雪の結晶と霜の式を、画面や GPU の準備を読む前に追えるようにする。数値・記号・出典は [数値仕様](spec.md) に記載する。
+
+## 構成
 
 ```text
-src/core/           DOM・React・GPU を知らない計算
-  Crystal.ts        六角格子、4 段階の更新、再現可能な揺らぎ
-  Frost.ts          初期状態、異方性フラックス、CPU の 1 ステップ
-src/data/          プリセットの値・出典
-src/render/        WebGPU 計算・描画、three.js 3D、シーンの状態
-src/shared/        言語（既存サンプルから移植）
-src/ui/            共通 React 部品（既存サンプルから移植）
-src/App.tsx        URL の画面選択、操作パネル
-tests/             core の不変条件の検査
-scripts/           Node で画像生成、ブラウザで GPU 比較と撮影
+src/
+  core/                 DOM・React・Three.js を知らない計算
+    crystal.ts          六角格子の拡散・凍結・付着・融解
+    crystal3.ts         積層格子の拡散・配置別の凍結・付着・融解
+    frost.ts            初期温度と方位、熱拡散と異方性フラックス
+    *.wgsl              同じ式の WebGPU 版
+  data/
+    presets.ts          2D の論文値と名前
+    presets3d.ts        3D の論文値と名前
+  view2d/               2D 結晶
+  view3d/               3D 結晶と面の抽出
+  viewFrost/            1 粒と窓の霜
+  viewWinter/           夜景・舞う結晶・霜の合成
+  ui/                   React の共通部品と再生操作
+  shared/               GPU・霜の共通処理・言語・キーボード・色
+  App.tsx               タイトル、タブ、URL の画面切り替え
+tests/                  Vitest。core を直接検査
+scripts/                CPU/GPU 比較、計測、撮影
 ```
 
-依存は core → data/render → App。core から逆方向に import しない。
-React は操作を担当し、数値配列とステップ処理は React state に入れない。
-CPU と WGSL の式は同じ順序に保ち、両者を変更したら `npm run verify:gpu` を通す。
-CPU は Float32 に丸める箇所を GPU のテクスチャ保存と合わせる。
+## 依存方向
 
-## 命名と書式
+```text
+App → view*/ → data/ → core/
+             → ui/ → shared/
+             → shared/ → core/
+```
 
-- 新しい TypeScript のモジュールは PascalCase。移植した `ui/` と `shared/i18n.ts` は元の名前を保つ。
-- `if` の本体は必ず `{}`。変数・関数の名前は意味が分かるように書く。論文の p/T などはデータの項目名で意味を補う。
-- コメントは英語で「なぜその方法を使うか」を書く。
-- コンポーネントの引数に Props の型を付け、`React.FC` を使わない。
-- UI の文言は `t({ ja, en })`。表示の切り替えは計算を変更しない。
-- 計算パラメータは `data/Presets.ts` または `core/Frost.ts` に置き、spec.md にも数値・由来・調整を残す。
-- Prettier に整形を任せる。画像・動画・数値の生成物は整形しない。
+- 各画面の TSX はパネルと描画領域を組み立てる。 `components/` は画面固有の React 部品、`scene/` は格子と WebGPU や Three.js の描画を持つ。
+- 画面どうしは直接 import しない。窓の霜と冬で同じ更新を使うため、霜の GPU 計算と表示シェーダーは `shared/frost/` に置く。
+- デバイスや計算パスは `shared/gpu/` で組み立てる。各モデルの式とパラメータの並びは `core/` の CPU・WGSL を照合する。
+- 格子と描画ループは React の外に置く。UI で使う統計は定期的に反映する。撮影時は `window.captureFrame(steps)` からステップと描画を進める。
 
-## 検証
+## 計算と表示
+
+- 2D は拡散 → 凍結 → 付着 → 融解 → 揺らぎの順に読む。隣の状態を参照するので、更新の段階ごとに全セルを処理する。
+- 3D は上下方向が加わり、平面と上下の付着セルの数を使う。表示用の密度を GPU から Worker に渡し、マーチングキューブで面を取り出す。
+- 霜は氷の割合 `p` と温度 `T` を更新する。異方性フラックスを先に計算し、発散と反応から新しい `p`、潜熱と熱拡散から新しい `T` を求める。
+- 表示の補間・描画の色・カメラは計算格子へ書き戻さない。式や境界条件を手直ししたら `verify:gpu` と `verify:gpu3` で CPU/GPU を比較する。
+
+## 命名・コメント・書式
+
+- 計算、データ、描画のモジュールは camelCase、React 部品は PascalCase。 `if` の本体は必ず波括弧で囲む。
+- 変数は意味で命名する。式の記号を使うときは、型と数値仕様から意味を追えるようにする。
+- コメントは英語で理由を書く。React 部品には Props 型を付け、文言は `t({ ja, en })` を通す。
+- Prettier に整形を任せる。検証用の JSON・画像・動画は生成した形式で保存する。
+
+## 確認
 
 ```bash
 npm run typecheck
 npm test
 npm run format:check
 npm run build
-npm run headless
-# 別ターミナルで npm run dev を実行した状態で:
-npm run verify:gpu
-npm run shots
-npm run capture -- --screen winter --seconds 10
 ```
 
-撮影では実時間を使わず `window.captureFrame(steps)` で進める。
-パラメータと乱数 seed が同じなら同一環境で再現可能。ただし GPU の浮動小数点の最下位ビットまで機種間で一致するとは限らない。
-
-3Dの計算は `Crystal3.wgsl` の6パス。`Crystal3.ts` は独立したCPU参照。`SurfaceWorker.ts` がGPUから読んだ状態からMarchingCubesの面・法線を作り、`Crystal3View.ts` のWebGPURendererが描く。表示の補間値を計算格子に書き戻さない。2Dの統計はGPUで集計し16バイトだけを読む。3Dの読戻しは面更新時のみ。旧 `FrostWebGL.ts` は移行前の比較専用。
+GPU 比較と撮影のコマンドは [検証と撮影](validation.md) に記載する。
