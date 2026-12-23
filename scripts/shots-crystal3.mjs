@@ -1,8 +1,45 @@
+import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { launchBrowser, openScene, waitForStats } from './browser.mjs';
 const browser = await launchBrowser();
 const report = [];
+
+async function measureFrame(png) {
+  const image = await loadImage(Buffer.from(png));
+  const context = createCanvas(image.width, image.height).getContext('2d');
+  context.drawImage(image, 0, 0);
+  const pixels = context.getImageData(0, 0, image.width, image.height).data;
+  let left = image.width;
+  let right = -1;
+  let top = image.height;
+  let bottom = -1;
+  for (let y = 0; y < image.height; y++) {
+    for (let x = 0; x < image.width; x++) {
+      const offset = (y * image.width + x) * 4;
+      if (
+        Math.max(
+          Math.abs(pixels[offset] - pixels[0]),
+          Math.abs(pixels[offset + 1] - pixels[1]),
+          Math.abs(pixels[offset + 2] - pixels[2]),
+        ) <= 12
+      ) {
+        continue;
+      }
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+    }
+  }
+  assert.ok(left > 0 && top > 0 && right < image.width - 1 && bottom < image.height - 1);
+  assert.ok(right >= left && bottom >= top, 'The capture contains no crystal');
+  const width = right - left + 1;
+  const height = bottom - top + 1;
+  const shortSide = Math.min(image.width, image.height);
+  return { width, height, shortSide, fraction: Math.max(width, height) / shortSide };
+}
+
 try {
   for (const id of ['plate', 'dendrite', 'column', 'prism']) {
     const { page, check } = await openScene(browser, 'crystal3');
@@ -13,7 +50,8 @@ try {
     for (let batch = 0; batch < 200; batch++) {
       const grew = await page.evaluate(async () => {
         const previous = window.snow.steps;
-        await window.captureFrame(100);
+        window.snow.advance(100);
+        await window.snow.refreshSurface();
         return window.snow.steps > previous;
       });
       if (!grew) {
@@ -54,20 +92,28 @@ try {
         sixfoldDifferenceFraction: differences / Math.max(1, cells),
       };
     });
+    const framing = {};
     for (const angle of ['oblique', 'side', 'top']) {
-      await page.evaluate((angle) => {
+      await page.evaluate(async (angle) => {
         const view = window.snow.renderer;
         view.controls.autoRotate = false;
         view.setAngle(angle);
         window.snow.draw();
+        await window.snow.device.queue.onSubmittedWorkDone();
       }, angle);
-      await page.screenshot({
+      const png = await page.screenshot({
         path: `docs/images/${id === 'dendrite' && angle === 'oblique' ? '' : 'validation/'}crystal3d-${id}-${angle}.png`,
       });
+      framing[angle] = await measureFrame(png);
+      if (angle === 'side' && ['plate', 'dendrite'].includes(id)) {
+        framing[angle].fraction = framing[angle].width / framing[angle].shortSide;
+      }
+      const { fraction } = framing[angle];
+      assert.ok(fraction >= 0.7 && fraction <= 0.8, `${id} / ${angle}: ${fraction}`);
     }
     check();
-    report.push({ id, ...metrics });
-    console.log(id, metrics);
+    report.push({ id, ...metrics, framing });
+    console.log(id, metrics, framing);
     await page.close();
   }
   const { page, check } = await openScene(browser, 'crystal3', {

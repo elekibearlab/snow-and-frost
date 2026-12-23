@@ -21,8 +21,12 @@ export class CrystalGpu extends Compute {
         index * 4,
       );
     }
-    super(device, size, size, source, ['diffuse', 'freeze', 'attach', 'melt'], data, 4);
+    super(device, size, size, source, ['diffuse', 'freeze', 'attach', 'melt'], data, 8);
   }
+  get growthBuffer() {
+    return this.buffers[2];
+  }
+
   step(count = 1) {
     this.run(count, Object.values(this.parameters), true);
   }

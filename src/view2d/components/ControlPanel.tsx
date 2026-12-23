@@ -1,7 +1,8 @@
 import { t } from '../../shared/i18n';
-import { Button, ButtonGrid, Section, Slider, Toggle } from '../../ui';
+import { Button, ButtonGrid, Section, Select, Slider, Toggle } from '../../ui';
 import type { CrystalScene } from '../scene/crystalScene';
 import { crystalPresets } from '../../data/presets';
+import { crystalPalettes } from '../../shared/palette';
 const crystalLabels = [
   { ja: '水蒸気の濃さ ρ', en: 'Vapor density ρ' },
   { ja: 'くっつく厚さ β', en: 'Attachment thickness β' },
@@ -55,6 +56,21 @@ export function ControlPanel({ instance, change }: ControlPanelProps) {
       </Section>
       <Section title={t({ ja: '表示', en: 'Display' })}>
         <>
+          <Select
+            label={t({ ja: '配色', en: 'Palette' })}
+            value={instance.palette}
+            onChange={(id) =>
+              change((value) => {
+                value.palette = id;
+              })
+            }
+          >
+            {crystalPalettes.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {t(name)}
+              </option>
+            ))}
+          </Select>
           <Toggle
             label={t({ ja: '水蒸気 d', en: 'Water vapor d' })}
             checked={instance.vaporView}

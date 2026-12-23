@@ -1,4 +1,4 @@
-struct Display { resolution: vec2f, grid: vec2f, time: f32, rho: f32, vapor: f32, enlarged: f32, screen: f32, landscape: f32, snow: f32, frost: f32, framing: f32 }
+struct Display { resolution: vec2f, grid: vec2f, time: f32, rho: f32, vapor: f32, enlarged: f32, screen: f32, landscape: f32, snow: f32, frost: f32, framing: f32, crystalPalette: f32 }
 @group(0) @binding(0) var<uniform> display: Display;
 @group(0) @binding(1) var<storage,read> state: array<vec4f>;
 struct Vertex { @builtin(position) position: vec4f, @location(0) uv: vec2f, @location(1) @interpolate(flat) instance: u32 }

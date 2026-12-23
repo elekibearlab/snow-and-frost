@@ -52,6 +52,20 @@ try {
       await page.keyboard.press('KeyR');
       assert.equal(await page.evaluate(() => window.snow.crystal.steps), 0);
       await page.evaluate(() => window.captureFrame(6200));
+      assert.equal(await page.evaluate(() => window.snow.vaporView), true);
+      const canvas = await page.$('canvas');
+      const defaultPalette = await canvas.screenshot();
+      for (const palette of ['aurora', 'violet', 'glacier']) {
+        await page.select('aside select', palette);
+        await page.evaluate(() => window.captureFrame(0));
+        assert.equal(await page.evaluate(() => window.snow.palette), palette);
+        const screenshot = await canvas.screenshot();
+        assert.equal(
+          Buffer.from(screenshot).equals(Buffer.from(defaultPalette)),
+          palette === 'glacier',
+        );
+      }
+      await canvas.dispose();
     }
     if (mode === 'window') {
       for (let batch = 0; batch < 110; batch++) {
@@ -89,6 +103,33 @@ try {
         assert.equal(canvas.width, 1440);
         assert.equal(canvas.height, 900);
         await page.evaluate(() => window.captureFrame(2));
+        if (screen === 'crystal3') {
+          const growth = await page.evaluate(async () => {
+            const { controls } = window.snow.renderer;
+            controls.autoRotate = false;
+            const initial = controls.getDistance();
+            await window.captureFrame(300);
+            const first = controls.getDistance();
+            await window.captureFrame(0);
+            return [initial, first, controls.getDistance()];
+          });
+          assert.ok(growth[1] !== growth[0] && growth[2] !== growth[1]);
+          await page.mouse.move(canvas.width / 2, canvas.height / 2);
+          await page.mouse.wheel({ deltaY: -160 });
+          await page.waitForFunction(
+            (distance) => window.snow.renderer.controls.getDistance() < distance,
+            {},
+            growth[2],
+          );
+          const manualDistance = await page.evaluate(async () => {
+            const { controls } = window.snow.renderer;
+            const zoomed = controls.getDistance();
+            await window.captureFrame(300);
+            await window.captureFrame(0);
+            return Math.abs(controls.getDistance() - zoomed);
+          });
+          assert.ok(manualDistance < 1e-6, 'Wheel zoom should stop growth tracking');
+        }
       } else {
         await page.waitForFunction(() => window.snow.steps > 0);
       }
@@ -127,6 +168,8 @@ try {
     JSON.stringify(
       {
         keyboard: true,
+        crystalPalettes: true,
+        crystal3WheelZoom: true,
         unsupportedWebGPU: true,
         mobile: true,
         screenModes: true,

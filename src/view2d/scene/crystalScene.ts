@@ -2,6 +2,7 @@
 import { FieldRenderer } from '../../shared/gpu/fieldRenderer';
 import { crystalPresets } from '../../data/presets';
 import { CrystalGpu } from './crystalGpu';
+import { crystalPalettes, crystalPaletteShader } from '../../shared/palette';
 import shader from './crystal.wgsl?raw';
 
 const radii: Record<string, number> = {
@@ -21,7 +22,8 @@ export class CrystalScene {
   speed = 24;
   playing = true;
   fps = 0;
-  vaporView = false;
+  vaporView = true;
+  palette: string = crystalPalettes[0].id;
   enlarged = false;
 
   constructor(
@@ -32,7 +34,22 @@ export class CrystalScene {
     this.preset = crystalPresets.find((preset) => preset.id === id) ?? crystalPresets[0];
     this.crystal = new CrystalGpu(device, 401, { ...this.preset.parameters });
     this.metrics = new Metrics(device);
-    this.renderer = new FieldRenderer(device, canvas, shader, [{ name: 'crystal' }]);
+    this.renderer = new FieldRenderer(
+      device,
+      canvas,
+      crystalPaletteShader + shader,
+      [{ name: 'crystal' }],
+      [
+        {
+          layout: {
+            binding: 2,
+            visibility: GPUShaderStage.FRAGMENT,
+            buffer: { type: 'read-only-storage' },
+          },
+          resource: { buffer: this.crystal.growthBuffer },
+        },
+      ],
+    );
   }
 
   get steps() {
@@ -51,6 +68,7 @@ export class CrystalScene {
   private replaceField(parameters: CrystalGpu['parameters']) {
     this.crystal.dispose();
     this.crystal = new CrystalGpu(this.device, 401, { ...parameters });
+    this.renderer.replaceBinding(2, { buffer: this.crystal.growthBuffer });
     this.metrics.count = 0;
   }
 
@@ -62,7 +80,7 @@ export class CrystalScene {
 
   draw() {
     this.renderer.draw(this.crystal, [
-      0,
+      this.crystal.steps,
       this.crystal.parameters.rho,
       Number(this.vaporView),
       Number(this.enlarged),
@@ -71,6 +89,7 @@ export class CrystalScene {
       0,
       0,
       radii[this.preset.id],
+      crystalPalettes.findIndex(({ id }) => id === this.palette),
     ]);
   }
 

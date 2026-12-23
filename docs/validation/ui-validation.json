@@ -1,5 +1,7 @@
 {
   "keyboard": true,
+  "crystalPalettes": true,
+  "crystal3WheelZoom": true,
   "unsupportedWebGPU": true,
   "mobile": true,
   "screenModes": true,
@@ -7,7 +9,7 @@
     {
       "screen": "crystal",
       "mode": "single",
-      "fps": 60.563238115193265,
+      "fps": 60.65200909780136,
       "speed": 24,
       "steps": 2880,
       "width": 1920,
@@ -16,7 +18,7 @@
     {
       "screen": "frost",
       "mode": "single",
-      "fps": 60.398630964002415,
+      "fps": 60.31666247800955,
       "speed": 20,
       "steps": 2400,
       "width": 1920,
@@ -25,7 +27,7 @@
     {
       "screen": "frost",
       "mode": "window",
-      "fps": 60.441220911573716,
+      "fps": 60.295447694060286,
       "speed": 8,
       "steps": 960,
       "width": 1920,
@@ -34,7 +36,7 @@
     {
       "screen": "winter",
       "mode": "window",
-      "fps": 60.271220492214965,
+      "fps": 60.30453791720075,
       "speed": 8,
       "steps": 960,
       "width": 1920,

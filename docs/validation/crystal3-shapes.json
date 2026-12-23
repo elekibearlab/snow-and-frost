@@ -15,7 +15,27 @@
         58
       ],
       "sixfoldDifferences": 0,
-      "sixfoldDifferenceFraction": 0
+      "sixfoldDifferenceFraction": 0,
+      "framing": {
+        "oblique": {
+          "width": 831,
+          "height": 532,
+          "shortSide": 1080,
+          "fraction": 0.7694444444444445
+        },
+        "side": {
+          "width": 832,
+          "height": 229,
+          "shortSide": 1080,
+          "fraction": 0.7703703703703704
+        },
+        "top": {
+          "width": 832,
+          "height": 767,
+          "shortSide": 1080,
+          "fraction": 0.7703703703703704
+        }
+      }
     },
     {
       "id": "dendrite",
@@ -32,7 +52,27 @@
         58
       ],
       "sixfoldDifferences": 0,
-      "sixfoldDifferenceFraction": 0
+      "sixfoldDifferenceFraction": 0,
+      "framing": {
+        "oblique": {
+          "width": 833,
+          "height": 531,
+          "shortSide": 1080,
+          "fraction": 0.7712962962962963
+        },
+        "side": {
+          "width": 832,
+          "height": 197,
+          "shortSide": 1080,
+          "fraction": 0.7703703703703704
+        },
+        "top": {
+          "width": 832,
+          "height": 766,
+          "shortSide": 1080,
+          "fraction": 0.7703703703703704
+        }
+      }
     },
     {
       "id": "column",
@@ -49,7 +89,27 @@
         90
       ],
       "sixfoldDifferences": 0,
-      "sixfoldDifferenceFraction": 0
+      "sixfoldDifferenceFraction": 0,
+      "framing": {
+        "oblique": {
+          "width": 285,
+          "height": 832,
+          "shortSide": 1080,
+          "fraction": 0.7703703703703704
+        },
+        "side": {
+          "width": 215,
+          "height": 831,
+          "shortSide": 1080,
+          "fraction": 0.7694444444444445
+        },
+        "top": {
+          "width": 832,
+          "height": 780,
+          "shortSide": 1080,
+          "fraction": 0.7703703703703704
+        }
+      }
     },
     {
       "id": "prism",
@@ -66,14 +126,34 @@
         88
       ],
       "sixfoldDifferences": 0,
-      "sixfoldDifferenceFraction": 0
+      "sixfoldDifferenceFraction": 0,
+      "framing": {
+        "oblique": {
+          "width": 736,
+          "height": 832,
+          "shortSide": 1080,
+          "fraction": 0.7703703703703704
+        },
+        "side": {
+          "width": 776,
+          "height": 832,
+          "shortSide": 1080,
+          "fraction": 0.7703703703703704
+        },
+        "top": {
+          "width": 832,
+          "height": 769,
+          "shortSide": 1080,
+          "fraction": 0.7703703703703704
+        }
+      }
     }
   ],
   "renderBenchmark": {
     "width": 1920,
     "height": 1080,
     "stepsPerFrame": 6,
-    "fps": 59.55334987593052,
+    "fps": 59.86828976323457,
     "includesSurfaceWorker": true
   }
 }

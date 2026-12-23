@@ -2,7 +2,7 @@
 import { writeFile } from 'node:fs/promises';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 
-const baseline = process.argv[2];
+const [baseline, ...screens] = process.argv.slice(2);
 if (!baseline) {
   throw new Error('Pass the Git revision with the baseline screenshots');
 }
@@ -13,6 +13,9 @@ for (const [id, before, after] of [
   ['frost', 'frost-window.png', 'frost-window.png'],
   ['winter', 'winter.png', 'winter.png'],
 ]) {
+  if (screens.length && !screens.includes(id)) {
+    continue;
+  }
   const images = [
     await loadImage(
       execFileSync('git', ['show', `${baseline}:docs/images/${before}`], {

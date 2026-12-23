@@ -49,7 +49,9 @@ export class Crystal3View {
   private generator?: PMREMGenerator;
   private viewport = { width: 0, height: 0 };
   private followGrowth = true;
-  private distance = 200;
+  private distance = 24;
+  private readonly center = new Vector3();
+  private readonly offset = new Vector3();
   count = 19;
   minimum = [98, 98, 50];
   maximum = [102, 102, 50];
@@ -101,9 +103,14 @@ export class Crystal3View {
     this.lastUpdate = -1;
     this.minimum = [98, 98, 50];
     this.maximum = [102, 102, 50];
-    this.distance = 200;
+    this.offset.subVectors(this.camera.position, this.controls.target).setLength(24);
+    this.center.set(0, 0, 0);
+    this.distance = 24;
     this.followGrowth = true;
-    this.camera.position.setLength(this.distance);
+    this.controls.target.copy(this.center);
+    this.camera.position.copy(this.offset);
+    this.mesh.geometry.dispose();
+    this.mesh.geometry = new BufferGeometry();
   }
 
   async update(field: Crystal3Gpu, force = false): Promise<void> {
@@ -124,13 +131,13 @@ export class Crystal3View {
       return;
     }
     this.lastUpdate = field.steps;
-    this.pending = this.extract(field, force).finally(() => {
+    this.pending = this.extract(field).finally(() => {
       this.pending = undefined;
     });
     return this.pending;
   }
 
-  private async extract(field: Crystal3Gpu, force: boolean) {
+  private async extract(field: Crystal3Gpu) {
     const data = await this.readback.read(field);
     if (this.disposed || field !== this.field) {
       return;
@@ -154,41 +161,85 @@ export class Crystal3View {
     geometry.setAttribute('position', new BufferAttribute(positions, 3));
     geometry.setAttribute('normal', new BufferAttribute(normals, 3));
     geometry.setIndex(new BufferAttribute(indices, 1));
-    geometry.computeBoundingSphere();
+    geometry.computeBoundingBox();
     this.mesh.geometry.dispose();
     this.mesh.geometry = geometry;
     if (this.followGrowth) {
-      this.fit(force);
+      this.fit();
     }
   }
 
-  private fit(immediate: boolean, finished = false) {
-    const bounds = this.mesh.geometry.boundingSphere;
-    if (!bounds) {
+  private fit() {
+    const bounds = this.mesh.geometry.boundingBox;
+    if (!bounds || bounds.isEmpty()) {
       return;
     }
-    const towardCamera = this.camera.position.clone().normalize();
+    bounds.getCenter(this.center);
+    const towardCamera = new Vector3()
+      .subVectors(this.camera.position, this.controls.target)
+      .normalize();
     const right = new Vector3().crossVectors(this.camera.up, towardCamera).normalize();
     const up = new Vector3().crossVectors(towardCamera, right);
-    const tangent = Math.tan((this.camera.fov * Math.PI) / 360) * 0.76;
+    const tangent = Math.tan((this.camera.fov * Math.PI) / 360);
     const shortSide = tangent * Math.min(1, this.camera.aspect);
-    // Fit against the projected surface, measured relative to the short side of the viewport.
-    let distance = 0;
-    const point = new Vector3();
     const positions = this.mesh.geometry.getAttribute('position');
+    const point = new Vector3();
+    const projected = new Float32Array(positions.count * 3);
+    let farthest = 0;
+    let outerDistance = 0;
     for (let vertex = 0; vertex < positions.count; vertex++) {
-      point.fromBufferAttribute(positions, vertex);
-      distance = Math.max(
-        distance,
-        point.dot(towardCamera) +
-          Math.max(Math.abs(point.dot(right)) / shortSide, Math.abs(point.dot(up)) / shortSide),
+      point.fromBufferAttribute(positions, vertex).sub(this.center);
+      const x = point.dot(right);
+      const y = point.dot(up);
+      const z = point.dot(towardCamera);
+      projected[vertex * 3] = x;
+      projected[vertex * 3 + 1] = y;
+      projected[vertex * 3 + 2] = z;
+      farthest = Math.max(farthest, z);
+      outerDistance = Math.max(
+        outerDistance,
+        z + Math.max(Math.abs(x), Math.abs(y)) / (shortSide * 0.77),
       );
     }
-    const growth = finished ? 1 : Math.min(1, Math.max(0, (bounds.radius - 6) / 16));
-    this.distance = 200 * (1 - growth) + Math.max(12, distance) * growth;
-    if (immediate) {
-      this.camera.position.setLength(this.distance);
+
+    // Perspective makes the near half of the ice appear larger. Solve for the
+    // actual projected rectangle while keeping its edges clear of the frame.
+    let near = farthest + this.camera.near;
+    let far = Math.max(near, outerDistance);
+    for (let iteration = 0; iteration < 10; iteration++) {
+      const distance = (near + far) / 2;
+      let left = 0;
+      let right = 0;
+      let bottom = 0;
+      let top = 0;
+      for (let i = 0; i < projected.length; i += 3) {
+        const inverseDepth = 1 / (distance - projected[i + 2]);
+        const x = projected[i] * inverseDepth;
+        const y = projected[i + 1] * inverseDepth;
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        bottom = Math.min(bottom, y);
+        top = Math.max(top, y);
+      }
+      if (
+        Math.max(right - left, top - bottom) > 2 * shortSide * 0.77 ||
+        Math.max(-left, right) > tangent * this.camera.aspect * 0.92 ||
+        Math.max(-bottom, top) > tangent * 0.92
+      ) {
+        near = distance;
+      } else {
+        far = distance;
+      }
     }
+    this.distance = Math.max(8, far);
+  }
+
+  private moveCamera(amount: number) {
+    this.offset.subVectors(this.camera.position, this.controls.target);
+    const distance = this.offset.length();
+    this.controls.target.lerp(this.center, amount);
+    this.offset.setLength(distance + (this.distance - distance) * amount);
+    this.camera.position.copy(this.controls.target).add(this.offset);
   }
 
   draw() {
@@ -199,29 +250,31 @@ export class Crystal3View {
       this.camera.aspect = width / height;
       this.camera.updateProjectionMatrix();
       if (this.followGrowth) {
-        this.fit(true);
+        this.fit();
       }
     }
     if (this.followGrowth) {
-      const length = this.camera.position.length();
-      this.camera.position.setLength(length + (this.distance - length) * 0.16);
+      this.moveCamera(0.14);
     }
     this.controls.update(1 / 60);
     this.renderer.render(this.scene, this.camera);
   }
 
-  setAngle(angle: 'oblique' | 'side' | 'top' | boolean) {
+  setAngle(angle: 'oblique' | 'side' | 'top') {
+    const elevation = angle === 'top' ? 89.9 : angle === 'side' ? 12 : 42;
+    const azimuth = Math.PI / 5;
+    const radians = (elevation * Math.PI) / 180;
     this.camera.position
-      .copy(
-        angle === 'top'
-          ? new Vector3(0.001, 1, 0.001)
-          : angle === 'side' || angle === true
-            ? new Vector3(1, 0.22, 1)
-            : new Vector3(1, 1.05, 1.25),
+      .set(
+        Math.cos(azimuth) * Math.cos(radians),
+        Math.sin(radians),
+        Math.sin(azimuth) * Math.cos(radians),
       )
-      .setLength(this.distance);
-    this.fit(true, true);
-    this.controls.update();
+      .setLength(this.distance)
+      .add(this.controls.target);
+    this.fit();
+    this.moveCamera(1);
+    this.controls.update(0);
   }
 
   dispose() {
