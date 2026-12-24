@@ -80,7 +80,7 @@ export class WinterScene extends FrostSimulation {
     const { landscape, snow, frost } = this.layers;
     this.renderer!.draw(
       this.frost,
-      [this.frame / 30, 0, 0, 0, 2, Number(landscape), Number(snow), Number(frost), 0],
+      { time: this.frame / 30, screen: 'winter', landscape, snow, frost },
       [true, snow, frost, frost],
     );
   }

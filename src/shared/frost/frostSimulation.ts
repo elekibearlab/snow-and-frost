@@ -1,4 +1,4 @@
-﻿import { frostParameters, windowFrostParameters, type FrostMode } from '../../core/frost';
+import { frostParameters, windowFrostParameters, type FrostMode } from '../../core/frost';
 import { Metrics } from '../gpu/metrics';
 import { FrostGpu } from './frostGpu';
 

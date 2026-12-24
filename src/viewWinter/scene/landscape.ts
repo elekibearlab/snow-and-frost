@@ -1,4 +1,4 @@
-﻿import { sampleNoise } from '../../core/crystal';
+import { sampleNoise } from '../../core/crystal';
 export type CrystalSprite = { id: string; cells: number[][]; radius: number };
 export type WinterLayers = { landscape: boolean; snow: boolean; frost: boolean };
 

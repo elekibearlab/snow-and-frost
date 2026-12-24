@@ -1,6 +1,8 @@
-﻿import type { Crystal3Gpu } from './crystal3Gpu';
+import type { Crystal3Gpu } from './crystal3Gpu';
 import { storageBuffer } from '../../shared/gpu/device';
+import source from './surfacePack.wgsl?raw';
 
+/** Reads the 3D crystal back as one density per cell for the surface worker */
 export class SurfaceReadback {
   private readonly packed: GPUBuffer;
   private readonly staging: GPUBuffer;
@@ -21,20 +23,9 @@ export class SurfaceReadback {
     this.pipeline = device.createComputePipeline({
       layout: 'auto',
       compute: {
-        module: device.createShaderModule({
-          code: `
-@group(0) @binding(0) var<storage, read> state: array<vec4f>;
-@group(0) @binding(1) var<storage, read_write> density: array<f32>;
-@compute @workgroup_size(64) fn pack(@builtin(global_invocation_id) id: vec3u) {
-  let area = ${size * size}u;
-  if (id.x >= area) { return; }
-  let index = id.y * area + id.x;
-  let cell = state[index];
-  density[index] = select(0.0, 0.8 + 0.2 * min(1.0, cell.y), cell.x > 0.5);
-}
-`,
-        }),
+        module: device.createShaderModule({ code: source }),
         entryPoint: 'pack',
+        constants: { layerCells: size * size },
       },
     });
   }

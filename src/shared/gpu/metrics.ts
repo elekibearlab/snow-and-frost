@@ -1,4 +1,6 @@
 import { readBuffer, storageBuffer } from './device';
+import source from './metrics.wgsl?raw';
+
 /** Reduction reads only two integers back; the simulation stays on the device. */
 export class Metrics {
   readonly result: GPUBuffer;
@@ -11,14 +13,7 @@ export class Metrics {
     this.pipeline = device.createComputePipeline({
       layout: 'auto',
       compute: {
-        module: device.createShaderModule({
-          code: `
-      @group(0) @binding(0) var<storage,read> field:array<vec4f>;
-      @group(0) @binding(1) var<storage,read_write> result:array<atomic<u32>>;
-      @compute @workgroup_size(256) fn main(@builtin(global_invocation_id) id:vec3u){
-        if(id.x>=arrayLength(&field)){return;}if(field[id.x].x>.5){atomicAdd(&result[0],1u);let size=u32(sqrt(f32(arrayLength(&field))));let q=i32(id.x%size)-i32(size/2u);let r=i32(id.x/size)-i32(size/2u);atomicMax(&result[1],u32(max(max(abs(q),abs(r)),abs(q+r))));}
-      }`,
-        }),
+        module: device.createShaderModule({ code: source }),
         entryPoint: 'main',
       },
     });

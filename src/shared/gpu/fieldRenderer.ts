@@ -3,8 +3,44 @@ import postSource from './post.wgsl?raw';
 import { paletteShader } from '../palette';
 
 type Layer = { name: string; instances?: number };
+
+/** Settings of the `Display` struct in field.wgsl. Anything left out is 0 */
+export type DisplayOptions = {
+  time?: number;
+  rho?: number;
+  fieldView?: boolean;
+  enlarged?: boolean;
+  screen?: 'crystal' | 'frost' | 'winter';
+  landscape?: boolean;
+  snow?: boolean;
+  frost?: boolean;
+  framing?: number;
+  crystalPalette?: number;
+};
+
+const screens = { crystal: 0, frost: 1, winter: 2 };
+
+/** Packs the options in the order of the `Display` struct (after resolution and grid) */
+function packDisplay(options: DisplayOptions) {
+  return [
+    options.time ?? 0,
+    options.rho ?? 0,
+    Number(options.fieldView ?? false),
+    Number(options.enlarged ?? false),
+    screens[options.screen ?? 'crystal'],
+    Number(options.landscape ?? false),
+    Number(options.snow ?? false),
+    Number(options.frost ?? false),
+    options.framing ?? 0,
+    options.crystalPalette ?? 0,
+  ];
+}
 type ExtraBinding = { layout: GPUBindGroupLayoutEntry; resource: GPUBindingResource };
 
+/**
+ * Draws a simulation buffer to a canvas: the view's fragment shaders as layers,
+ * then a glow pass (post.wgsl). field.wgsl and the palettes are prepended to the view's shader.
+ */
 export class FieldRenderer {
   private readonly context: GPUCanvasContext;
   private readonly format = navigator.gpu.getPreferredCanvasFormat();
@@ -79,14 +115,14 @@ export class FieldRenderer {
 
   draw(
     field: { buffer: GPUBuffer; width: number; height: number },
-    options: number[],
+    options: DisplayOptions,
     visible?: boolean[],
   ) {
     const { width, height } = this.canvas;
     this.device.queue.writeBuffer(
       this.uniform,
       0,
-      new Float32Array([width, height, field.width, field.height, ...options]),
+      new Float32Array([width, height, field.width, field.height, ...packDisplay(options)]),
     );
     let group = this.groups.get(field.buffer);
     if (!group) {

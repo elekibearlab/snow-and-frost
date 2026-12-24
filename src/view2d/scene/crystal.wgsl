@@ -1,3 +1,7 @@
+// Draws the 2D crystal: glowing ice colored by age, the vapor around it, or the enlarged cells.
+// field.wgsl and the palette functions are prepended by FieldRenderer.
+
+// cellInfo from crystal.wgsl: y is the step at which each cell attached.
 @group(0) @binding(2) var<storage, read> growth: array<vec2f>;
 
 const hexDirections = array<vec2f, 6>(
@@ -52,7 +56,7 @@ fn iceColor(point: vec2f, cell: vec4f, colors: CrystalColors) -> vec3f {
   let cell = field(point);
   let colors = crystalColors(u32(display.crystalPalette));
   var color = vec3f(.009, .017, .039);
-  if (display.vapor > 0.) {
+  if (display.fieldView > 0.) {
     let vapor = clamp(cell.w / max(.001, display.rho), 0., 1.);
     // The depletion field darkens the gaps between branches and the ring around the ice.
     color += vec3f(.021, .045, .092) * (.3 * vapor + .7 * smoothstep(.40, 1., vapor));

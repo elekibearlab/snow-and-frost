@@ -1,4 +1,4 @@
-﻿import { writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { launchBrowser } from './browser.mjs';
 
 const browser = await launchBrowser();

@@ -1,6 +1,12 @@
-﻿import { crystal3Presets } from '../../data/presets3d';
+import { crystal3Presets } from '../../data/presets3d';
 import { Crystal3Gpu } from './crystal3Gpu';
 import { Crystal3View } from './crystalView';
+
+const GRID_SIZE = 201;
+const LAYERS = 101;
+/** Growth stops while the ice is still this many cells away from the reservoir */
+const MARGIN = 15;
+const VERTICAL_MARGIN = 10;
 
 export class Crystal3Scene {
   readonly screen = 'crystal3';
@@ -36,7 +42,7 @@ export class Crystal3Scene {
   }
 
   private createField() {
-    return new Crystal3Gpu(this.device, 201, 101, structuredClone(this.preset.parameters));
+    return new Crystal3Gpu(this.device, GRID_SIZE, LAYERS, structuredClone(this.preset.parameters));
   }
 
   setPreset(id: string) {
@@ -53,12 +59,12 @@ export class Crystal3Scene {
 
   advance(steps = this.speed) {
     const { minimum, maximum } = this.renderer;
-    if (
-      minimum[2] > 10 &&
-      maximum[2] < 90 &&
-      Math.max(maximum[0], maximum[1]) < 185 &&
-      Math.min(minimum[0], minimum[1]) > 15
-    ) {
+    const insideGrid =
+      minimum[2] > VERTICAL_MARGIN &&
+      maximum[2] < LAYERS - 1 - VERTICAL_MARGIN &&
+      Math.max(maximum[0], maximum[1]) < GRID_SIZE - 1 - MARGIN &&
+      Math.min(minimum[0], minimum[1]) > MARGIN;
+    if (insideGrid) {
       this.crystal3.step(steps);
     }
     void this.renderer.update(this.crystal3).catch(console.error);

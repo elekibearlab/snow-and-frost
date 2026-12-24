@@ -1,4 +1,4 @@
-﻿import { FieldRenderer } from '../../shared/gpu/fieldRenderer';
+import { FieldRenderer } from '../../shared/gpu/fieldRenderer';
 import { FrostSimulation } from '../../shared/frost/frostSimulation';
 import shader from '../../shared/frost/frostDisplay.wgsl?raw';
 import type { FrostMode } from '../../core/frost';
@@ -14,7 +14,7 @@ export class FrostScene extends FrostSimulation {
   }
 
   draw() {
-    this.renderer.draw(this.frost, [0, 0, Number(this.temperatureView), 0, 1]);
+    this.renderer.draw(this.frost, { screen: 'frost', fieldView: this.temperatureView });
   }
 
   dispose() {

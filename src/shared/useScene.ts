@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { requestDevice } from './gpu/device';
 import { manual, type Scene } from './scene';
 

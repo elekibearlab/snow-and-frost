@@ -1,4 +1,4 @@
-﻿import type { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { capture, type Scene } from '../shared/scene';
 import { t } from '../shared/i18n';
 import { useScene } from '../shared/useScene';

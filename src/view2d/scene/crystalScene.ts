@@ -1,17 +1,21 @@
-﻿import { Metrics } from '../../shared/gpu/metrics';
+import { Metrics } from '../../shared/gpu/metrics';
 import { FieldRenderer } from '../../shared/gpu/fieldRenderer';
 import { crystalPresets } from '../../data/presets';
 import { CrystalGpu } from './crystalGpu';
 import { crystalPalettes, crystalPaletteShader } from '../../shared/palette';
 import shader from './crystal.wgsl?raw';
 
-const radii: Record<string, number> = {
+/** Radius (in cells) each preset grows to, so a finished crystal fills the view */
+const framingRadius: Record<string, number> = {
   fern: 160,
   stellar: 160,
   plate: 92,
   sectored: 120,
   needles: 160,
 };
+
+const GRID_SIZE = 401;
+const MAX_RADIUS = 160;
 
 export class CrystalScene {
   readonly screen = 'crystal';
@@ -32,7 +36,7 @@ export class CrystalScene {
     id: string,
   ) {
     this.preset = crystalPresets.find((preset) => preset.id === id) ?? crystalPresets[0];
-    this.crystal = new CrystalGpu(device, 401, { ...this.preset.parameters });
+    this.crystal = new CrystalGpu(device, GRID_SIZE, { ...this.preset.parameters });
     this.metrics = new Metrics(device);
     this.renderer = new FieldRenderer(
       device,
@@ -67,30 +71,27 @@ export class CrystalScene {
 
   private replaceField(parameters: CrystalGpu['parameters']) {
     this.crystal.dispose();
-    this.crystal = new CrystalGpu(this.device, 401, { ...parameters });
+    this.crystal = new CrystalGpu(this.device, GRID_SIZE, { ...parameters });
     this.renderer.replaceBinding(2, { buffer: this.crystal.growthBuffer });
     this.metrics.count = 0;
   }
 
   advance(steps = this.speed) {
-    if (this.crystal.radius < 160) {
+    // Stop before the arms reach the vapor reservoir at the edge of the grid
+    if (this.crystal.radius < MAX_RADIUS) {
       this.crystal.step(steps);
     }
   }
 
   draw() {
-    this.renderer.draw(this.crystal, [
-      this.crystal.steps,
-      this.crystal.parameters.rho,
-      Number(this.vaporView),
-      Number(this.enlarged),
-      0,
-      0,
-      0,
-      0,
-      radii[this.preset.id],
-      crystalPalettes.findIndex(({ id }) => id === this.palette),
-    ]);
+    this.renderer.draw(this.crystal, {
+      time: this.crystal.steps,
+      rho: this.crystal.parameters.rho,
+      fieldView: this.vaporView,
+      enlarged: this.enlarged,
+      framing: framingRadius[this.preset.id],
+      crystalPalette: crystalPalettes.findIndex(({ id }) => id === this.palette),
+    });
   }
 
   async sampleStats() {

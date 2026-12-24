@@ -1,4 +1,4 @@
-﻿import { writeFile, readFile } from 'node:fs/promises';
+import { writeFile, readFile } from 'node:fs/promises';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { launchBrowser, openScene } from './browser.mjs';
 const browser = await launchBrowser();

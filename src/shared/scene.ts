@@ -1,4 +1,4 @@
-﻿export const sceneQuery = new URLSearchParams(location.search);
+export const sceneQuery = new URLSearchParams(location.search);
 export const capture = sceneQuery.get('capture') === '1';
 export const manual = sceneQuery.get('manual') === '1' || capture;
 

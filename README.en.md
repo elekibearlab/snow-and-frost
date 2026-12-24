@@ -2,92 +2,148 @@ English | [日本語](README.md)
 
 # Snow & Frost
 
-Watch snow crystals grow from water vapor and frost spread across a cold window. \
-The demo uses the Gravner–Griffeath lattice models for snow and the Kobayashi phase-field model for frost. \
-Four views show the shapes of the ice and the vapor and temperature fields that drive their growth.
+A simulation of snow crystals growing from water vapor, and of frost spreading over a cold window.\
+Snow crystals use the Gravner–Griffeath lattice model; window frost uses Kobayashi's phase-field method.\
+No shape is drawn: six-fold branches appear from a few values in each cell and one step's rules, repeated.\
+Switch between Snow Crystal 2D, 3D, Window Frost and Winter Scene from the menu at the top.
 
-**Try it in your browser**
+- **Try it in your browser**
+  - [lab.elekibear.com/en/demos/snow-and-frost/](https://lab.elekibear.com/en/demos/snow-and-frost/)
 
-[lab.elekibear.com/demos/snow-and-frost/](https://lab.elekibear.com/demos/snow-and-frost/)
+|                                                             |                                                                     |
+| ----------------------------------------------------------- | ------------------------------------------------------------------- |
+| ![Snow crystal 2D](docs/images/ui-ja.png)                   | ![Snow crystal 3D](docs/images/crystal3d-dendrite-oblique.png)      |
+| **Snow crystal 2D** — six branches growing from vapor       | **Snow crystal 3D** — branches on stacked hexagonal cells           |
+| ![Window frost](docs/images/frost-window.png)               | ![Winter scene](docs/images/winter.png)                             |
+| **Window frost** — thin branches from the cold window frame | **Winter scene** — snowy view, falling crystals and frost in layers |
 
-|                                                              |                                                                     |
-| ------------------------------------------------------------ | ------------------------------------------------------------------- |
-| ![2D snow crystal](docs/images/ui-ja.png)                    | ![3D snow crystal](docs/images/crystal3d-dendrite-oblique.png)      |
-| **2D** · Six branches growing from water vapor               | **3D** · A dendrite growing on stacked hexagonal lattices           |
-| ![Window frost](docs/images/frost-window.png)                | ![Winter night](docs/images/winter.png)                             |
-| **Window frost** · Fine branches growing from the cold edges | **Winter night** · Crystals falling in front of a moonlit landscape |
+## Features
 
-## What you can do
-
-- **Snow crystal 2D**. Grow five shapes including dendrites, stars, and plates. Inspect ice thickness, vapor density, and the individual hexagonal cells.
-- **Snow crystal 3D**. Grow plates, dendrites, columns, and capped prisms. Drag to orbit and scroll to zoom.
-- **Frost**. Switch between a single seed and a window where frost starts at the edges and scratches. Inspect ice fraction and temperature.
-- **Winter night**. Toggle the landscape, the falling crystals grown by the model, and the frost.
-- Use Space to play or pause, → to step, R to reset, and M to switch views.
+- **Snow crystal 2D**
+  - Presets: fern dendrite, stellar dendrite, hexagonal plate, sectored plate, slender star
+  - Views: vapor density, enlarged cells
+  - Colors: glacier, aurora, violet
+- **Snow crystal 3D**
+  - Presets: hexagonal plate, dendrite, hollow column, hollow prism facets
+  - Drag to rotate, scroll to zoom
+- **Window frost**
+  - One crystal in the middle, or frost growing from the frame and scratches
+  - Views: ice, temperature
+- **Winter scene**
+  - Show or hide each of the three layers: landscape, falling crystals, window frost
+- **Controls**
+  - Play, pause, step one frame, reset (Space / → / R)
+  - Switch screens (M)
 
 ## Tech stack
 
-- React 19, TypeScript, and Vite
-- WebGPU / WGSL for simulation and Three.js for rendering the 3D ice
-- Vitest and Prettier
+- React 19
+- TypeScript
+- Vite
+- WebGPU (WGSL)
+- Three.js
+- Vitest
+- Prettier
 
-## Run locally
+## Getting started
 
-You need Node.js 24 or newer and a browser with WebGPU support.
+**Requirements**
+
+- [Node.js](https://nodejs.org/) 24 or later
+- A browser with WebGPU (Chrome, Edge and others)
+
+Run these commands in the repository folder.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open `http://127.0.0.1:5199/`. Use JA / EN in the header or add `?lang=en` to switch languages. \
-The hashes `#crystal`, `#crystal3`, `#frost`, and `#winter` open the corresponding views.
+Open the URL shown (`http://127.0.0.1:5199/`) in your browser.
 
-## Folder structure
+Press "JA | EN" at the top right, or add `?lang=en` to the URL, to switch to English.\
+Add `#crystal`, `#crystal3`, `#frost` or `#winter` to the end of the URL to open that screen directly.
 
-```text
+## Folders
+
+```
 src/
-  core/        CPU equations and corresponding WGSL
-  data/        Crystal presets and sources
-  view2d/      Snow crystal 2D
-  view3d/      Snow crystal 3D
-  viewFrost/   Window frost
-  viewWinter/  Winter night
-  ui/          Shared controls
-  shared/      WebGPU, language, palette, and keyboard shortcuts
-tests/         Simulation model tests
-scripts/       CPU/GPU comparisons and screen capture
+  core/        Snow crystal and frost logic (CPU versions and the same math in WGSL). Start reading here
+  data/        Crystal presets and their sources
+  view2d/      The snow crystal 2D screen
+  view3d/      The snow crystal 3D screen
+  viewFrost/   The window frost screen
+  viewWinter/  The winter scene screen
+  ui/          Shared screen parts
+  shared/      Shared WebGPU code, frost display, language, colors and keyboard
+tests/         Tests
+scripts/       CPU/GPU comparison and capture
 ```
 
-## Where to start reading
+## Where to read
 
-1. [core/crystal.ts](src/core/crystal.ts) follows diffusion → freezing → attachment → melting. [core/crystal.wgsl](src/core/crystal.wgsl) follows the same steps on the GPU.
-2. [core/crystal3.ts](src/core/crystal3.ts) adds vertical diffusion and attachment rules based on the number of neighbors in and out of the plane.
-3. [core/frost.ts](src/core/frost.ts) updates the ice fraction and temperature together. Crystal orientation affects the rate of growth in each direction.
-4. [data/presets.ts](src/data/presets.ts) and [data/presets3d.ts](src/data/presets3d.ts) list the parameters and sources for each shape.
+The math is in `src/core/`. Each model has a TypeScript CPU version and a WGSL (GPU) version with the same formulas in the same order.\
+Neither depends on the screens, so reading the CPU version first shows how it all works.
 
-During freezing in 2D, cells next to ice split their water vapor `d` between the boundary layer `b` and ice `c`. The fraction that becomes ice is `κ`.
+### Snow crystal (Gravner–Griffeath)
 
-```text
-b ← b + (1 − κ)d
-c ← c + κd
-d ← 0
+1. **[`src/core/crystal.ts`](src/core/crystal.ts)** — diffuse → freeze → attach → melt. `step` calls these four in order
+2. **[`src/core/crystal.wgsl`](src/core/crystal.wgsl)** — the same four stages as four GPU passes
+3. **[`src/core/crystal3.ts`](src/core/crystal3.ts)** — the 3D version: stacked hexagonal layers, with diffusion between them
+4. **[`src/data/presets.ts`](src/data/presets.ts)** — the coefficients for each shape (from the papers) and their sources
+
+The cells are hexagons, and each holds four values:
+whether it is attached to the crystal, vapor `d`, a thin water layer `b` and ice `c`.\
+In cells next to the crystal, arriving vapor splits into the water layer and ice (freezing), and once the layer is thick enough the cell joins the crystal (attachment).
+
+```ts
+// 3. Attachment: join the crystal with 4+ attached neighbors, with 1–2 and a layer of β,
+//    or with 3 and a layer of 1, or of α while the vapor around is below θ
+const attaches =
+  attachedNeighbors >= 4 ||
+  (attachedNeighbors <= 2 && layer >= beta) ||
+  (attachedNeighbors === 3 && (layer >= 1 || (layer >= alpha && nearbyVapor < theta)));
 ```
 
-During attachment, a cell with one or two ice neighbors joins the crystal once `b ≥ β`. Vapor then diffuses around the attached cells, so the tips and recesses receive different supplies.
+A corner, with only 1–2 attached neighbors, sticks out, so more vapor reaches it and it gets to β sooner.\
+The further a corner grows, the more it sticks out, and branches grow from the corners of the hexagon.\
+Changing the coefficients gives dendrites, stars, plates and other shapes.
+
+### Window frost (phase field)
+
+1. **[`src/core/frost.ts`](src/core/frost.ts)** — `createFrost` places the ice seeds and the starting temperature; `stepFrost` advances one step
+2. **[`src/core/frost.wgsl`](src/core/frost.wgsl)** — the same formulas as two GPU passes (`flux` → `evolve`)
+3. **[`src/shared/frost/frostDisplay.wgsl`](src/shared/frost/frostDisplay.wgsl)** — turns the ice fraction and temperature into color
+
+The cells are squares holding the ice fraction `p` (0 water, 1 ice) and the temperature `T`.\
+In one step, water freezes → the freezing releases heat → the heat spreads.
+
+```ts
+// Colder cells freeze more easily (larger driving). p(1 − p) is nonzero only at the interface
+const reaction = value * (1 - value) * (value - 0.5 + driving) + /* noise */;
+nextPhase[index] = Math.min(1, Math.max(0, value + change));
+// Heat spreads, and the newly frozen ice releases latent heat
+nextTemperature[index] =
+  temperature[index] + timestep * laplacian + parameters.latentHeat * (nextPhase[index] - value);
+```
+
+Freezing releases heat, and warmer surroundings freeze less easily.\
+A tip that sticks out loses its heat to the surroundings more easily, so it advances faster and the front branches.\
+`frostFlux` is the term that makes growth easier along the six crystal directions.\
+For the window, the starting temperature is colder towards the frame, and ice seeds are placed on the frame and on scratches.
 
 ## References
 
-- Gravner & Griffeath, _Modeling snow crystal growth II_, Physica D 237 (2008). [Author manuscript](https://www.math.ucdavis.edu/~gravner/papers/h2l.pdf)
-- Gravner & Griffeath, _Modeling snow-crystal growth: A three-dimensional mesoscopic approach_, Physical Review E 79 (2009). [Author manuscript](https://www.math.ucdavis.edu/static/research/infovault/gravner/Phy_Rev_E-79-2009.pdf)
-- Kobayashi, _Modeling and numerical simulations of dendritic crystal growth_, Physica D 63 (1993). [DOI](<https://doi.org/10.1016/0167-2789(93)90120-P>)
+- Janko Gravner, David Griffeath, "Modeling snow crystal growth II: A mesoscopic lattice map with plausible dynamics", _Physica D_ 237 (2008) ([author's manuscript](https://www.math.ucdavis.edu/~gravner/papers/h2l.pdf))
+- Janko Gravner, David Griffeath, "Modeling snow-crystal growth: A three-dimensional mesoscopic approach", _Physical Review E_ 79 (2009) ([author's manuscript](https://www.math.ucdavis.edu/static/research/infovault/gravner/Phy_Rev_E-79-2009.pdf))
+- Ryo Kobayashi, "Modeling and numerical simulations of dendritic crystal growth", _Physica D_ 63 (1993) ([DOI](<https://doi.org/10.1016/0167-2789(93)90120-P>))
 
-## Documentation
+## Documents
 
-- [Code guide](docs/code_guide.md)
-- [Equations and preset values](docs/spec.md)
-- [Validation and capture](docs/validation.md)
+- [Code guide](docs/code_guide.md) (Japanese) — rules for changing the code
+- [Specification](docs/spec.md) (Japanese) — formulas and preset values
+- [Validation and capture](docs/validation.md) (Japanese) — CPU/GPU comparison and capture steps
 
 ## License
 
-[MIT License](LICENSE)
+See [LICENSE](LICENSE).
