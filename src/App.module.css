@@ -1,6 +1,8 @@
 /* Title and 2D / 3D menu at the top. The rest is for the selected screen */
 .app {
   display: grid;
+  /* minmax(0, 1fr) so a long menu scrolls inside the header instead of widening the page on phones */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
 }

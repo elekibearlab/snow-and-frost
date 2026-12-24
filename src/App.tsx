@@ -14,12 +14,12 @@ const views = { crystal: Crystal2D, crystal3: Crystal3D, frost: Frost, winter: W
 const screens = [
   {
     id: 'crystal',
-    name: { ja: '雪の結晶 2D', en: 'Snow crystal 2D' },
+    name: { ja: '雪の結晶 2D', en: 'Crystal 2D' },
     description: { ja: '水蒸気から育つ六角形', en: 'Hexagonal lattice growth' },
   },
   {
     id: 'crystal3',
-    name: { ja: '雪の結晶 3D', en: 'Snow crystal 3D' },
+    name: { ja: '雪の結晶 3D', en: 'Crystal 3D' },
     description: { ja: '板と柱の厚み', en: 'Plates and columns' },
   },
   {
@@ -29,7 +29,7 @@ const screens = [
   },
   {
     id: 'winter',
-    name: { ja: '冬の絵', en: 'Winter night' },
+    name: { ja: '冬の絵', en: 'Winter' },
     description: { ja: '夜の窓に重ねる', en: 'A layered winter window' },
   },
 ] as const;
