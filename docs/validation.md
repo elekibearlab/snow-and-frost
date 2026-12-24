@@ -1,8 +1,6 @@
 # 検証記録と成果物（第4段階）
 
-担当: Codex（GPT-6、このセッション）。2026-12-23。委譲なし。
-依頼: `episodes/exp-lab/_codex/009-demo-fix3.md`。
-変更は `tools/samples/snow-and-frost/` 内のみ。remote追加・pushなし。
+2026-12-23。
 
 ## ① WebGPUへの移行
 

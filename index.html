@@ -1,9 +1,18 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="ja">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
+    <!-- Paint the page dark before the CSS loads, so it doesn't flash white.
+         The color is the same as --color-bg in src/styles.css. color-scheme also matches the Lab page,
+         because an iframe whose color-scheme differs from its parent gets a white background -->
+    <meta name="color-scheme" content="dark" />
+    <style>
+      html {
+        background: #05070f;
+      }
+    </style>
     <title>Snow & Frost</title>
   </head>
   <body>
