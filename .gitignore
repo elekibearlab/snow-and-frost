@@ -3,3 +3,6 @@ dist/
 .browser-cache/
 docs/videos/
 .cache/
+# Validation output stays local
+docs/validation/
+docs/images/validation/

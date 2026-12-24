@@ -142,7 +142,6 @@ nextTemperature[index] =
 
 - [コードガイド](docs/code_guide.md) — 手を入れるときの決まり
 - [数値仕様](docs/spec.md) — 式とプリセットの数値
-- [検証と撮影](docs/validation.md) — CPU と GPU の比較・撮影の手順
 
 ## ライセンス
 

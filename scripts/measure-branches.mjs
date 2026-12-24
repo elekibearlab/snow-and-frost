@@ -1,6 +1,6 @@
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { execFileSync } from 'node:child_process';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 
 const baseline = '6ba71b537170092d8839c540b2cdc87cb69a3394';
 async function measure(source, redThreshold) {
@@ -87,6 +87,7 @@ const report = {
   current,
   medianRatio: current.median / previous.median,
 };
+await mkdir('docs/validation', { recursive: true });
 await writeFile('docs/validation/branch-width-validation.json', JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));
 if (report.medianRatio > 1 / 3) {

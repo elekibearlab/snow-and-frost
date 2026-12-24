@@ -6,6 +6,7 @@ import { crystalPresets } from '../src/data/presets';
 import { drawCrystal } from './drawCrystal';
 
 await mkdir('docs/images/validation', { recursive: true });
+await mkdir('docs/validation', { recursive: true });
 await mkdir('public', { recursive: true });
 await mkdir('.cache', { recursive: true });
 const selected = process.argv[process.argv.indexOf('--preset') + 1];

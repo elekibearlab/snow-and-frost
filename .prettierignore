@@ -6,4 +6,3 @@ docs/videos
 .cache
 package-lock.json
 public/crystals.json
-docs/validation

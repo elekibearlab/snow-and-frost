@@ -142,7 +142,6 @@ For the window, the starting temperature is colder towards the frame, and ice se
 
 - [Code guide](docs/code_guide.md) (Japanese) — rules for changing the code
 - [Specification](docs/spec.md) (Japanese) — formulas and preset values
-- [Validation and capture](docs/validation.md) (Japanese) — CPU/GPU comparison and capture steps
 
 ## License
 

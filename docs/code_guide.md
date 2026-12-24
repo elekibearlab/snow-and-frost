@@ -64,5 +64,3 @@ npm test
 npm run format:check
 npm run build
 ```
-
-GPU 比較と撮影のコマンドは [検証と撮影](validation.md) に記載する。
