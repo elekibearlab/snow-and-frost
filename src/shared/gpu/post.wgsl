@@ -14,22 +14,26 @@ fn vertex(@builtin(vertex_index) index: u32) -> Vertex {
   return Vertex(vec4f(point * 2. - 1., 0., 1.), vec2f(point.x, 1. - point.y));
 }
 
-const GLOW_THRESHOLD = .52;
-const GLOW_STRENGTH = .32;
+const GLOW_THRESHOLD = .45;
+const GLOW_STRENGTH = .9;
+// Rings sampled for the glow, in pixels, and their weights: a tight core and a wide halo.
+const GLOW_RADII = array<f32, 4>(2., 5., 10., 18.);
+const GLOW_WEIGHTS = array<f32, 4>(.5, .3, .2, .14);
 
 @fragment
 fn fragment(vertex: Vertex) -> @location(0) vec4f {
   let pixel = 1. / vec2f(textureDimensions(image));
   var color = textureSample(image, filtering, vertex.uv).rgb;
 
-  // Average what is brighter than the threshold over 8 directions × 3 distances.
+  // Gather what is brighter than the threshold on rings around the pixel. The rings are
+  // turned a little each so the 8 directions do not show as a star.
   var glow = vec3f(0.);
-  for (var direction = 0u; direction < 8u; direction++) {
-    let angle = f32(direction) * .78539816;
-    for (var radius = 1u; radius <= 3u; radius++) {
-      let offset = vec2f(cos(angle), sin(angle)) * pixel * f32(radius) * 2.;
+  for (var ring = 0u; ring < 4u; ring++) {
+    for (var direction = 0u; direction < 8u; direction++) {
+      let angle = (f32(direction) + f32(ring) * .5) * .78539816;
+      let offset = vec2f(cos(angle), sin(angle)) * pixel * GLOW_RADII[ring];
       let neighbor = textureSample(image, filtering, vertex.uv + offset).rgb;
-      glow += max(vec3f(0.), neighbor - GLOW_THRESHOLD) / 24.;
+      glow += max(vec3f(0.), neighbor - GLOW_THRESHOLD) * GLOW_WEIGHTS[ring] / 8.;
     }
   }
 

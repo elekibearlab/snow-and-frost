@@ -1,20 +1,18 @@
 import {
+  ACESFilmicToneMapping,
   AmbientLight,
   DirectionalLight,
   PerspectiveCamera,
   Scene,
-  Color,
   BufferGeometry,
   BufferAttribute,
   Mesh,
-  DoubleSide,
   Vector3,
   PMREMGenerator,
   WebGPURenderer,
-  MeshPhysicalNodeMaterial,
+  type RenderPipeline,
 } from 'three/webgpu';
-import { color, normalView, positionViewDirection } from 'three/tsl';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createBackdrop, createGlowPipeline, createIceMaterial, createStudio } from './iceLook';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { Crystal3Gpu } from './crystal3Gpu';
 import { SurfaceReadback } from './surfaceReadback';
@@ -29,16 +27,8 @@ export class Crystal3View {
   readonly scene = new Scene();
   readonly camera = new PerspectiveCamera(38, 1, 0.1, 1000);
   readonly controls: OrbitControls;
-  private readonly material = new MeshPhysicalNodeMaterial({
-    color: 0x9bdcf2,
-    roughness: 0.24,
-    transmission: 0.46,
-    thickness: 1.6,
-    ior: 1.31,
-    clearcoat: 0.65,
-    clearcoatRoughness: 0.15,
-    side: DoubleSide,
-  });
+  private readonly material = createIceMaterial();
+  private readonly pipeline: RenderPipeline;
   private readonly mesh = new Mesh(new BufferGeometry(), this.material);
   private readonly worker = new Worker(new URL('./surfaceWorker.ts', import.meta.url), {
     type: 'module',
@@ -68,7 +58,10 @@ export class Crystal3View {
   ) {
     this.readback = new SurfaceReadback(device, size, depth);
     this.renderer = new WebGPURenderer({ canvas, device, antialias: true });
-    this.scene.background = new Color(0x050b18);
+    this.pipeline = createGlowPipeline(this.renderer, this.scene, this.camera);
+    this.renderer.toneMapping = ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 0.95;
+    this.scene.backgroundNode = createBackdrop();
     this.camera.position.set(1, 1.05, 1.25).setLength(this.distance);
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
@@ -77,14 +70,12 @@ export class Crystal3View {
     this.controls.addEventListener('start', () => {
       this.followGrowth = false;
     });
-    this.material.emissiveNode = color(0x568bb3).mul(
-      normalView.dot(positionViewDirection).abs().oneMinus().pow(3).mul(0.48).add(0.035),
-    );
-    this.scene.add(this.mesh, new AmbientLight(0x759bc9, 1.1));
+    this.scene.add(this.mesh, new AmbientLight(0x3d5f8f, 0.6));
+    // A cool key from above, a blue back light for the rim and a violet fill from below
     for (const [tint, intensity, position] of [
-      [0xe6f6ff, 2.1, [-1, 2, 1]],
-      [0x3fa6ff, 1.7, [1, 0.3, -1]],
-      [0xffffff, 1.15, [0, -1, -1]],
+      [0xf2fbff, 2.4, [-1, 2, 1]],
+      [0x3fa6ff, 2.6, [1, 0.3, -1]],
+      [0x8a7bff, 1.2, [0, -1, -1]],
     ] as const) {
       const light = new DirectionalLight(tint, intensity);
       light.position.set(position[0], position[1], position[2]);
@@ -95,11 +86,9 @@ export class Crystal3View {
   async init() {
     await this.renderer.init();
     this.generator = new PMREMGenerator(this.renderer);
-    const room = new RoomEnvironment();
-    this.environment = this.generator.fromScene(room, 0.04);
-    room.dispose();
+    this.environment = this.generator.fromScene(createStudio(), 0.02);
     this.scene.environment = this.environment.texture;
-    this.scene.environmentIntensity = 0.72;
+    this.scene.environmentIntensity = 0.9;
   }
 
   setField(field: Crystal3Gpu) {
@@ -264,7 +253,7 @@ export class Crystal3View {
       this.moveCamera(0.14);
     }
     this.controls.update(1 / 60);
-    this.renderer.render(this.scene, this.camera);
+    this.pipeline.render();
   }
 
   setAngle(angle: 'oblique' | 'side' | 'top') {
@@ -294,6 +283,7 @@ export class Crystal3View {
     this.material.dispose();
     this.environment?.dispose();
     this.generator?.dispose();
+    this.pipeline.dispose();
     this.renderer.dispose();
   }
 }

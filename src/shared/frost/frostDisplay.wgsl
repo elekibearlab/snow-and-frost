@@ -5,6 +5,9 @@ const ICE_SHADOW = vec3f(.18, .56, .78);
 const ICE_LIGHT = vec3f(.94, .985, 1.);
 const ICE_RIM = vec3f(.22, .54, .8);
 const LIGHT_DIRECTION = vec3f(-.5, -.65, 1.);
+// The freezing front and the latent heat it leaves in the water around the ice.
+const FRONT_GLOW = vec3f(.35, .85, 1.);
+const HEAT_GLOW = vec3f(.04, .16, .36);
 
 @fragment
 fn frostFragment(vertex: Vertex) -> @location(0) vec4f {
@@ -33,7 +36,10 @@ fn frostFragment(vertex: Vertex) -> @location(0) vec4f {
   let ice = smoothstep(.02, .98, phase);
   let sparkle = pow(max(0., sin(point.x * 1.71 + point.y * 2.39)), 38.) * rim * .25;
   let shade = clamp(pow(phase, 2.) + .07 * cell.y, 0., 1.);
-  let tint = mix(ICE_SHADOW, ICE_LIGHT, shade) * (.55 + .5 * light) + ICE_RIM * rim + sparkle;
+  // p(1 − p) is nonzero only where the ice is still forming, so the growing edge lights up.
+  let front = 4. * phase * (1. - phase);
+  let tint =
+    mix(ICE_SHADOW, ICE_LIGHT, shade) * (.55 + .5 * light) + ICE_RIM * rim + sparkle + FRONT_GLOW * front * .7;
 
   if (isWinter()) {
     // Keep the bright filaments on the frame and let the scenery show through inward.
@@ -46,6 +52,7 @@ fn frostFragment(vertex: Vertex) -> @location(0) vec4f {
   if (any(uv < vec2f(0.)) || any(uv > vec2f(1.))) {
     return vec4f(color, 1.);
   }
+  let heat = HEAT_GLOW * clamp(cell.y, 0., 1.) * (1. - ice);
   let alpha = ice * (.52 + .4 * phase);
-  return vec4f(mix(color, tint, alpha), 1.);
+  return vec4f(mix(color + heat, tint, alpha), 1.);
 }

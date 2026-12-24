@@ -45,14 +45,14 @@
       "model": "frost",
       "mode": "single",
       "steps": 120,
-      "phaseMax": 6.854534149169922e-7,
+      "phaseMax": 7.152557373046875e-7,
       "temperatureMax": 3.5762786865234375e-7
     },
     {
       "model": "frost",
       "mode": "window",
       "steps": 120,
-      "phaseMax": 0.0000010728836059570312,
+      "phaseMax": 6.556510925292969e-7,
       "temperatureMax": 3.5762786865234375e-7
     }
   ],
@@ -61,37 +61,37 @@
       "backend": "CPU",
       "model": "crystal",
       "size": "401x401",
-      "stepsPerSecond": 467.6539360438436
+      "stepsPerSecond": 500.4170141691533
     },
     {
       "backend": "WebGL2",
       "model": "frost",
       "size": "512x512",
-      "stepsPerSecond": 3225.80645781526
+      "stepsPerSecond": 2884.6153850286933
     },
     {
       "backend": "WebGL2",
       "model": "window",
       "size": "4320x2430",
-      "stepsPerSecond": 340.522133846553
+      "stepsPerSecond": 355.87188613357745
     },
     {
       "backend": "WebGPU",
       "model": "crystal",
       "size": "401x401",
-      "stepsPerSecond": 883.6524295787648
+      "stepsPerSecond": 10526.315797729176
     },
     {
       "backend": "WebGPU",
       "model": "single",
       "size": "512x512",
-      "stepsPerSecond": 4615.384615384615
+      "stepsPerSecond": 16216.216235808686
     },
     {
       "backend": "WebGPU",
       "model": "window",
       "size": "4320x2430",
-      "stepsPerSecond": 437.95620437956205
+      "stepsPerSecond": 617.2839506456736
     }
   ]
 }
