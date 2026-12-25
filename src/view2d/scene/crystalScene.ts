@@ -1,7 +1,7 @@
 import { Metrics } from '../../shared/gpu/metrics';
 import { FieldRenderer } from '../../shared/gpu/fieldRenderer';
 import { crystalPresets } from '../../data/presets';
-import { CrystalGpu } from './crystalGpu';
+import { CrystalGpu } from '../../shared/crystal/crystalGpu';
 import { crystalPalettes, crystalPaletteShader } from '../../shared/palette';
 import shader from './crystal.wgsl?raw';
 

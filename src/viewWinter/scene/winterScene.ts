@@ -1,26 +1,24 @@
 import { FieldRenderer } from '../../shared/gpu/fieldRenderer';
 import { FrostSimulation } from '../../shared/frost/frostSimulation';
-import { storageBuffer } from '../../shared/gpu/device';
 import frostShader from '../../shared/frost/frostDisplay.wgsl?raw';
 import winterShader from './winter.wgsl?raw';
 import { drawLandscape } from './landscape';
-import { loadSprites } from './snowSprites';
+import { FallingCrystals } from './fallingCrystals';
 
 export class WinterScene extends FrostSimulation {
   readonly screen = 'winter';
   readonly layers = { landscape: true, snow: true, frost: true };
   private renderer?: FieldRenderer;
   private landscape?: GPUTexture;
-  private sprites?: GPUBuffer;
+  private crystals?: FallingCrystals;
 
   constructor(canvas: HTMLCanvasElement, device: GPUDevice) {
     super(canvas, device, 'window');
   }
 
   async init() {
-    const packed = await loadSprites();
-    this.sprites = storageBuffer(this.device, packed.byteLength);
-    this.device.queue.writeBuffer(this.sprites, 0, packed);
+    this.crystals = new FallingCrystals(this.device);
+    await this.crystals.grow();
     this.updateLandscape(1, 1);
     this.renderer = new FieldRenderer(
       this.device,
@@ -39,7 +37,7 @@ export class WinterScene extends FrostSimulation {
             visibility: GPUShaderStage.FRAGMENT,
             buffer: { type: 'read-only-storage' },
           },
-          resource: { buffer: this.sprites },
+          resource: { buffer: this.crystals.cells },
         },
         {
           layout: { binding: 3, visibility: GPUShaderStage.FRAGMENT, texture: {} },
@@ -48,6 +46,14 @@ export class WinterScene extends FrostSimulation {
         {
           layout: { binding: 4, visibility: GPUShaderStage.FRAGMENT, sampler: {} },
           resource: this.device.createSampler({ minFilter: 'linear', magFilter: 'linear' }),
+        },
+        {
+          layout: {
+            binding: 5,
+            visibility: GPUShaderStage.FRAGMENT,
+            buffer: { type: 'read-only-storage' },
+          },
+          resource: { buffer: this.crystals.radii },
         },
       ],
     );
@@ -88,7 +94,7 @@ export class WinterScene extends FrostSimulation {
   dispose() {
     this.renderer?.dispose();
     this.landscape?.destroy();
-    this.sprites?.destroy();
+    this.crystals?.dispose();
     super.dispose();
   }
 }

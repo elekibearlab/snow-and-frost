@@ -2,8 +2,8 @@
 
 ## 参照した資料と実装範囲
 
-- J. Gravner & D. Griffeath, _Modeling snow crystal growth II: A mesoscopic lattice map with plausible dynamics_, Physica D 237 (2008), 385–404. [著者公開原稿（2007 年改訂）](https://www.math.ucdavis.edu/~gravner/papers/h2l.pdf)。第 5 節と付録の数値表を参照した。
-- R. Kobayashi, _Modeling and numerical simulations of dendritic crystal growth_, Physica D 63 (1993), 410–423. [DOI](<https://doi.org/10.1016/0167-2789(93)90120-P>)。出版社 PDF はこの環境から取得できなかった。
+- J. Gravner & D. Griffeath, _Modeling snow crystal growth II: A mesoscopic lattice map with plausible dynamics_, Physica D 237 (2008), 385–404. https://www.math.ucdavis.edu/~gravner/papers/h2l.pdf （2007 年改訂版）。第 5 節と付録の数値表を参照した。
+- R. Kobayashi, _Modeling and numerical simulations of dendritic crystal growth_, Physica D 63 (1993), 410–423. https://doi.org/10.1016/0167-2789(93)90120-P 。出版社 PDF はこの環境から取得できなかった。
 - Kobayashi の異方性項は [MOOSE の ACInterfaceKobayashi2](https://mooseframework.inl.gov/moose/source/kernels/ACInterfaceKobayashi2.html)、温度・反応・雑音項は [deal.II の解説](https://dealii.org/9.6.0/doxygen/deal.II/code_gallery_Crystal_Growth_Phase_Field_Model.html) と照合した。原論文の図をそのまま再現したとの主張はしない。
 
 形を描いた枝や枝分かれ規則は使わない。結晶は格子上の質量輸送と付着、霜は異方性のある相場と熱拡散を計算する。
@@ -14,13 +14,13 @@
 ### 格子と初期条件
 
 401×401、中心 (200,200)。軸座標 (q,r) の近傍は (±1,0)、(0,±1)、(1,−1)、(−1,1)。
-画面の中心座標は (q+r/2, √3 r/2) に写す。現行画面は描画画素から格子へ逆変換し、連続補間した値を描く。headless参照PNGでは正六角形のセルを描く。
+画面の中心座標は (q+r/2, √3 r/2) に写す。画面は描画画素から格子へ逆変換し、連続補間した値を描く。
 
 各セルの値は attached（論文の a）、boundaryMass（b）、iceMass（c）、vapor（d）。
 中心だけ a=1,c=1,d=0、他は a=b=c=0,d=ρ。
 有限領域の方向の偏りを抑えるため max(|q|,|r|,|q+r|)≥199 を d=ρ の六角形の供給域にする。配列外周も d=ρ。
 原典の無限格子を有限化する境界条件であり、氷が供給域に近づかない半径160で表示・撮影の成長を止める。
-headless は160到達またはプリセットの指定ステップで停止する。数ステップ単位の確認なので到達半径が1程度超えることがある。
+冬の絵の結晶は、160到達またはプリセットの指定ステップで停止する。200ステップ単位の確認なので到達半径が数セル超えることがある。
 
 ### 1 ステップ
 
@@ -147,7 +147,7 @@ T_initial = 1.15 s²(3−2s) − .025 exp(−(h+v)/.10)
 
 ## 雪の結晶3D
 
-原典: Gravner & Griffeath, _Physical Review E_ 79, 011601 (2009), [著者公開PDF](https://www.math.ucdavis.edu/static/research/infovault/gravner/Phy_Rev_E-79-2009.pdf)。式(1a)〜(4)。201×201×101、平面の6近傍と上下2近傍。状態は付着a・境界質量b・蒸気d。2Dの氷cとは別のモデル。
+原典: Gravner & Griffeath, _Physical Review E_ 79, 011601 (2009), https://www.math.ucdavis.edu/static/research/infovault/gravner/Phy_Rev_E-79-2009.pdf 。式(1a)〜(4)。201×201×101、平面の6近傍と上下2近傍。状態は付着a・境界質量b・蒸気d。2Dの氷cとは別のモデル。
 
 1. 平面反射拡散（中心と6近傍を1/7）→上下反射拡散（中心4/7、上下各3/14）→任意の上下ドリフトφ。付着近傍は自分の蒸気で置換。
 2. 最初の付着近傍の個数を固定し、(min(平面数,3),上下の有無)から7組の係数を選ぶ。b += (1−κ)d、d *= κ。

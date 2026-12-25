@@ -134,9 +134,9 @@ nextTemperature[index] =
 
 ## 参考
 
-- Janko Gravner, David Griffeath, "Modeling snow crystal growth II: A mesoscopic lattice map with plausible dynamics", _Physica D_ 237 (2008)（[著者公開原稿](https://www.math.ucdavis.edu/~gravner/papers/h2l.pdf)）
-- Janko Gravner, David Griffeath, "Modeling snow-crystal growth: A three-dimensional mesoscopic approach", _Physical Review E_ 79 (2009)（[著者公開原稿](https://www.math.ucdavis.edu/static/research/infovault/gravner/Phy_Rev_E-79-2009.pdf)）
-- Ryo Kobayashi, "Modeling and numerical simulations of dendritic crystal growth", _Physica D_ 63 (1993)（[DOI](<https://doi.org/10.1016/0167-2789(93)90120-P>)）
+- Janko Gravner, David Griffeath, "Modeling snow crystal growth II: A mesoscopic lattice map with plausible dynamics", _Physica D_ 237 (2008)（https://www.math.ucdavis.edu/~gravner/papers/h2l.pdf）
+- Janko Gravner, David Griffeath, "Modeling snow-crystal growth: A three-dimensional mesoscopic approach", _Physical Review E_ 79 (2009)（https://www.math.ucdavis.edu/static/research/infovault/gravner/Phy_Rev_E-79-2009.pdf）
+- Ryo Kobayashi, "Modeling and numerical simulations of dendritic crystal growth", _Physica D_ 63 (1993)（https://doi.org/10.1016/0167-2789(93)90120-P）
 
 ## ドキュメント
 
